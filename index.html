@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Il Testo Unico del Casellario Giudiziale (D.P.R. 313/2002)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth; /* Smooth scrolling for navigation */
+            background-color: #e0e7ff; /* Light indigo background to match the image */
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .header-top {
+            background-color: #2a3b7a; /* Dark blue from the image header */
+            color: #ffffff;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.875rem; /* text-sm */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #5a67d8; /* A subtle border */
+        }
+        .header-main {
+            background-color: #3f51b5; /* Indigo-like color from the image header */
+            color: #ffffff;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-radius: 0 0 0.75rem 0.75rem; /* Rounded bottom corners */
+            display: flex;
+            flex-direction: column; /* Changed to column for stacking */
+            align-items: center;
+            text-align: center;
+            position: relative; /* Needed for absolute positioning of toggle button */
+        }
+        @media (min-width: 768px) { /* Medium screens and up */
+            .header-main {
+                flex-direction: column; /* Keep as column for stacking title, subtitle, then button */
+                justify-content: center; /* Center content vertically */
+                padding: 1.5rem 2rem;
+            }
+        }
+        .section-card {
+            background-color: #ffffff;
+            border-radius: 0.75rem; /* rounded-lg */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-lg */
+            padding: 1.5rem; /* p-6 */
+            margin-bottom: 2rem; /* mb-8 */
+        }
+        .section-title {
+            font-size: 2.25rem; /* text-4xl */
+            font-weight: 700; /* font-bold */
+            color: #3f51b5; /* Deeper indigo for titles */
+            margin-bottom: 1rem; /* mb-4 */
+            border-bottom: 2px solid #e0e7ff; /* Light border under title */
+            padding-bottom: 0.5rem;
+        }
+        .section-subtitle {
+            font-size: 1.5rem; /* text-2xl */
+            font-weight: 600; /* font-semibold */
+            color: #4b5563; /* text-gray-700 */
+            margin-bottom: 0.75rem; /* mb-3 */
+        }
+        .section-text-summary {
+            font-size: 1.125rem; /* text-lg */
+            color: #6b7280; /* text-gray-600 */
+            margin-bottom: 1.5rem; /* mb-6 */
+        }
+        .section-focus {
+            font-size: 1rem; /* text-base */
+            color: #374151; /* text-gray-800 */
+            line-height: 1.75; /* leading-relaxed */
+        }
+        .nav-link {
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            display: inline-block; /* For applying transforms */
+        }
+        .nav-link:hover {
+            background-color: #c7d2fe; /* indigo-200 */
+            transform: translateY(-2px); /* Slight lift effect */
+        }
+        .chart-container {
+            width: 100%;
+            max-width: 600px; /* Limit chart width for better readability */
+            margin: 2rem auto;
+            padding: 1.5rem;
+            background-color: #f0f4ff; /* Very light indigo background for charts */
+            border-radius: 0.75rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+        }
+        /* Quiz specific styles */
+        .question-container {
+            background-color: #f9fafb; /* light gray */
+            border-radius: 0.75rem; /* More rounded */
+            padding: 2rem; /* More padding */
+            margin-bottom: 1.5rem; /* More margin */
+            border: 1px solid #d1d5db; /* Gray-300 border */
+            box-shadow: 0 6px 10px -2px rgba(0, 0, 0, 0.1); /* Stronger shadow */
+        }
+        .question-text {
+            font-weight: 700; /* Bolder question text */
+            margin-bottom: 1.5rem; /* More margin */
+            color: #1f2937; /* Dark gray */
+            font-size: 1.25rem; /* Larger question text */
+            line-height: 1.6;
+        }
+        .answer-option {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 1rem; /* More margin */
+            padding: 1rem; /* More padding */
+            border-radius: 0.5rem;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            cursor: pointer;
+            border: 1px solid #e5e7eb; /* Light border for options */
+        }
+        .answer-option:hover {
+            background-color: #e0e7ff; /* Light indigo background on hover */
+            border-color: #9fa8da; /* Slightly darker indigo border on hover */
+        }
+        .answer-option input[type="radio"] {
+            margin-top: 0.35rem;
+            margin-right: 1rem; /* More space */
+            flex-shrink: 0;
+            accent-color: #3f51b5; /* Custom radio button color */
+        }
+        .correct-answer {
+            background-color: #d1fae5; /* Green-100 */
+            border: 1px solid #34d399; /* Green-400 */
+            box-shadow: 0 2px 4px rgba(52, 211, 153, 0.2); /* Green shadow */
+        }
+        .incorrect-answer {
+            background-color: #fee2e2; /* Red-100 */
+            border: 1px solid #ef4444; /* Red-500 */
+            box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2); /* Red shadow */
+        }
+        .hidden-element {
+            display: none;
+        }
+        .quiz-navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem; /* More margin */
+            flex-wrap: wrap; /* Allow wrapping on small screens */
+            gap: 0.75rem; /* Space between buttons */
+        }
+        .quiz-control-button {
+            padding: 0.85rem 1.8rem; /* Larger buttons */
+            border-radius: 0.625rem; /* More rounded */
+            font-weight: 700; /* Bolder text */
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); /* Stronger shadow */
+            flex-grow: 1; /* Allow buttons to grow */
+            text-align: center;
+        }
+        .quiz-control-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+        }
+        .quiz-control-button:disabled {
+            opacity: 0.6; /* Slightly more opaque when disabled */
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .quiz-results-card {
+            background-color: #e0e7ff; /* Light indigo background */
+            border: 2px solid #9fa8da; /* Indigo border */
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .quiz-results-card h4 {
+            color: #3f51b5; /* Darker indigo for results title */
+        }
+        .quiz-results-card p {
+            color: #2a3b7a; /* Even darker indigo for score */
+        }
+
+        /* Styling for the left-side navigation as seen in the image */
+        .sidebar-nav {
+            width: 250px; /* Fixed width as in the image */
+            background-color: #2a3b7a; /* Dark blue from the image */
+            padding: 1.5rem 0;
+            box-shadow: 4px 0 8px rgba(0,0,0,0.2);
+            position: fixed; /* Fixed sidebar */
+            height: 100vh; /* Full height */
+            top: 0;
+            left: 0;
+            overflow-y: auto; /* Scrollable if content overflows */
+            z-index: 1000; /* Above main content */
+            transition: width 0.3s ease-in-out; /* Smooth transition for width */
+        }
+        .sidebar-nav.collapsed {
+            width: 0;
+            overflow: hidden;
+        }
+        .sidebar-nav ul li a {
+            display: block;
+            padding: 0.75rem 1.5rem;
+            color: #ffffff; /* White text */
+            font-weight: 500;
+            transition: background-color 0.2s ease, color 0.2s ease;
+            border-left: 4px solid transparent; /* For active state */
+        }
+        .sidebar-nav ul li a:hover, .sidebar-nav ul li a.active {
+            background-color: #3f51b5; /* Indigo-like color on hover/active */
+            border-left-color: #ffffff; /* White border on active */
+        }
+        .sidebar-header {
+            color: #ffffff;
+            font-size: 1.25rem;
+            font-weight: 600;
+            padding: 0 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 1rem;
+        }
+
+        /* Adjust main content to account for sidebar */
+        .main-content-wrapper {
+            margin-left: 250px; /* Offset for the sidebar */
+            padding: 1.5rem;
+            transition: margin-left 0.3s ease-in-out; /* Smooth transition for margin */
+        }
+        .main-content-wrapper.expanded {
+            margin-left: 0;
+        }
+
+        /* Sidebar toggle button */
+        .sidebar-toggle-btn {
+            /* Removed absolute positioning */
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 1.25rem;
+            line-height: 1;
+            transition: background-color 0.2s ease;
+            z-index: 1001; /* Above header and sidebar */
+            margin-top: 1rem; /* Added margin to push it below text */
+        }
+        .sidebar-toggle-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 767px) {
+            .sidebar-nav {
+                width: 100%; /* Full width on small screens */
+                height: auto; /* Auto height for content */
+                position: static; /* Not fixed */
+                box-shadow: none;
+                border-bottom: 2px solid #5a67d8;
+            }
+            .sidebar-nav.collapsed {
+                height: 0;
+                padding: 0;
+                overflow: hidden;
+            }
+            .main-content-wrapper {
+                margin-left: 0; /* No offset on small screens */
+            }
+            .header-main h1 {
+                font-size: 2rem; /* Smaller title on small screens */
+            }
+            .header-main p {
+                font-size: 0.9rem; /* Smaller subtitle on small screens */
+            }
+            .section-title {
+                font-size: 1.75rem;
+            }
+            .section-subtitle {
+                font-size: 1.25rem;
+            }
+            .quiz-control-button {
+                width: calc(50% - 0.375rem); /* Two buttons per row, with gap */
+            }
+            .quiz-navigation-buttons {
+                flex-direction: row; /* Keep row for buttons */
+            }
+            .sidebar-toggle-btn {
+                position: static; /* Position normally within flow */
+                margin-bottom: 1rem;
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Top Bar -->
+    <div class="header-top">
+        <span class="font-bold">Il Testo Unico Spese di Giustizia</span>
+       
+        <span class="text-right">a cura di: Alessandro Azzola - 2025</span>
+    </div>
+
+    <!-- Main Header (similar to the image, but adapted for this document) -->
+    <header class="header-main">
+        <h1 class="text-3xl md:text-4xl font-bold mb-2 md:mb-0">Il Testo Unico del Casellario Giudiziale</h1>
+        <p class="text-lg md:text-xl font-light">D.P.R. 14 novembre 2002, n. 313</p>
+        <!-- Moved sidebar-toggle button here, after the title and subtitle -->
+        <button id="sidebar-toggle" class="sidebar-toggle-btn">
+            <span id="toggle-icon">&#9776;</span> <!-- Hamburger icon -->
+            <span id="toggle-text" class="ml-2 hidden md:inline">Nascondi Indice</span>
+        </button>
+    </header>
+
+    <!-- Left Sidebar Navigation -->
+    <aside id="sidebar-nav" class="sidebar-nav">
+        <div class="sidebar-header">Indice</div>
+        <nav>
+            <ul>
+                <li><a href="#introduzione">1. Introduzione al Testo Unico</a></li>
+                <li><a href="#principi">2. Principi Ispiratori</a></li>
+                <li><a href="#casellario">3. Il Casellario Giudiziale</a></li>
+                <li><a href="#europeo">4. Il Casellario Giudiziale Europeo</a></li>
+                <li><a href="#amministrative">5. Anagrafe Sanzioni Amministrative</a></li>
+                <li><a href="#pendenti">6. I Carichi Pendenti</a></li>
+                <li><a href="#gestione">7. Gestione, Accesso e Cancellazione Dati</a></li>
+                <li><a href="#impatto">8. Impatto nella Vita Quotidiana e Professionale</a></li>
+                <li><a href="#futuro">9. Criticità e Prospettive Future</a></li>
+                <li><a href="#casi-pratici">10. Casi Pratici ed Esempi</a></li>
+                <li><a href="#quiz">11. Quiz di Verifica</a></li>
+                <li><a href="#conclusioni">12. Conclusioni Finali</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content Wrapper (offset for sidebar) -->
+    <div id="main-content-wrapper" class="main-content-wrapper">
+        <main class="container mx-auto p-4 md:p-8">
+
+            <!-- The collapsible "Sommario Navigabile" section has been removed as requested -->
+
+            <!-- Sezione: Introduzione -->
+            <section id="introduzione" class="section-card">
+                <h2 class="section-title">Introduzione al Testo Unico</h2>
+                <h3 class="section-subtitle">Analisi del D.P.R. 14 novembre 2002, n. 313</h3>
+                <p class="section-text-summary">Introduzione all'importanza del Testo Unico quale strumento normativo centrale per la conoscenza dei precedenti penali e delle sanzioni amministrative.</p>
+                <div class="section-focus">
+                    <p>Il D.P.R. 313/2002 rappresenta un <strong>cardine fondamentale nel panorama giuridico italiano</strong>, superando un'era di frammentazione normativa in materia di casellario giudiziale. La sua genesi è stata dettata dalla necessità impellente di <strong>razionalizzare, coordinare e rendere più efficienti le disposizioni</strong> che disciplinavano la raccolta, la conservazione e la comunicazione delle informazioni relative ai precedenti penali, alle sanzioni amministrative dipendenti da reato e ai relativi carichi pendenti. Prima della sua entrata in vigore, la dispersione delle norme in atti legislativi e regolamentari differenti creava incertezze applicative e difficoltà operative per gli addetti ai lavori, oltre a rendere complessa la consultazione per il cittadino. Questo Testo Unico ha quindi fornito una <strong>visione organica e sistematica</strong>, consolidando le varie previsioni in un unico corpo normativo. L'obiettivo primario era duplice: da un lato, <strong>garantire la completezza e l'affidabilità delle informazioni</strong> disponibili per l'Autorità Giudiziaria e le Pubbliche Amministrazioni; dall'altro, <strong>tutelare i diritti dei cittadini</strong>, in particolare il <strong>diritto alla riservatezza</strong> e alla non discriminazione, attraverso meccanismi precisi di accesso e <strong>"non menzione"</strong>.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Principi Ispiratori -->
+            <section id="principi" class="section-card">
+                <h2 class="section-title">Principi Ispiratori</h2>
+                <h3 class="section-subtitle">Pilastri del Sistema: Garanzia, Trasparenza, Efficienza</h3>
+                <p class="section-text-summary">Il Testo Unico si fonda su principi di garanzia per l'individuo (tutela della riservatezza), trasparenza nell'accesso alle informazioni e efficienza nella gestione dei dati.</p>
+                <div class="section-focus">
+                    <p>I principi che hanno guidato la redazione del D.P.R. 313/2002 sono essenziali per comprenderne la <strong>ratio</strong> e l'equilibrio. Innanzitutto, il <strong>principio di Garanzia per l'individuo</strong>: il Testo Unico è inteso a <strong>tutelare la riservatezza</strong> dei dati personali e giudiziari del cittadino, prevedendo rigorose limitazioni all'accesso e alla diffusione delle informazioni. Questo si traduce, ad esempio, nel <strong>principio di non menzione</strong> di determinate condanne nei certificati rilasciati al privato, al fine di favorirne il reinserimento sociale e professionale. Questa impostazione trova un forte ancoraggio negli articoli della <strong>Costituzione Italiana</strong>, in particolare nell'<strong>Art. 3</strong>, che sancisce il <strong>principio di uguaglianza</strong> (evitando discriminazioni ingiustificate basate su precedenti estinti o minori), e nell'<strong>Art. 24</strong>, che garantisce il <strong>diritto di difesa</strong> (implicando la conoscibilità dei propri dati giudiziari). In secondo luogo, il <strong>principio di Trasparenza nell'accesso alle informazioni</strong>: pur garantendo la riservatezza, il Testo Unico assicura che le informazioni siano accessibili a chi ha un legittimo interesse (l'interessato stesso, l'Autorità Giudiziaria, le Pubbliche Amministrazioni per fini istituzionali). Infine, il <strong>principio di Efficienza nella gestione dei dati</strong>: il D.P.R. ha promosso l'informatizzazione e la centralizzazione del sistema, migliorando la velocità e l'accuratezza delle procedure di iscrizione, aggiornamento e rilascio dei certificati, a beneficio dell'amministrazione della giustizia e delle pubbliche funzioni.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Il Casellario Giudiziale -->
+            <section id="casellario" class="section-card">
+                <h2 class="section-title">Il Casellario Giudiziale</h2>
+                <h3 class="section-subtitle">Definizione e Funzione: Il Registro della Giustizia Penale</h3>
+                <p class="section-text-summary">Il casellario giudiziale è un archivio nazionale che raccoglie i provvedimenti definitivi in materia penale, civile e amministrativa.</p>
+                <div class="section-focus">
+                    <p>L'<strong>Art. 3 del D.P.R. 313/2002</strong> definisce il casellario giudiziale come un <strong>archivio centralizzato</strong>, gestito a livello nazionale dagli Uffici del Casellario presso le Procure della Repubblica, che ha lo scopo di raccogliere e conservare i <strong>provvedimenti giudiziari definitivi</strong> – siano essi di natura penale, civile o amministrativa – che riguardano persone fisiche e giuridiche. La sua funzione principale è di <strong>fornire un quadro completo e aggiornato della "storia giudiziaria" di un individuo o di un ente</strong>. Questo archivio è cruciale per diversi attori: per l'Autorità Giudiziaria, è uno strumento indispensabile per la valutazione della recidiva, per l'applicazione di pene e misure di sicurezza, e per la decisione su benefici penali (es. sospensione condizionale della pena). Per le Pubbliche Amministrazioni, è fondamentale per verificare i requisiti di moralità e onorabilità in procedure concorsuali, per il rilascio di autorizzazioni o licenze. Per il cittadino, la possibilità di richiedere i propri certificati consente di attestare l'assenza di precedenti o di conoscere la propria situazione giudiziaria. Un esempio classico è quello del <strong>datore di lavoro</strong> che, in determinati contesti (es. ruoli che implicano contatto con minori o gestione di denaro), può legittimamente richiedere un certificato del casellario al candidato, se previsto dalla normativa di settore o da specifica autorizzazione dell'Autorità Garante per la protezione dei dati personali, per valutare la sua idoneità morale e professionale.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Tipologie di Iscrizioni -->
+            <section class="section-card">
+                <h2 class="section-title">Tipologie di Iscrizioni</h2>
+                <h3 class="section-subtitle">Un Mosaico di Dati: Cosa Registra il Casellario</h3>
+                <p class="section-text-summary">Il casellario registra condanne penali definitive, sentenze di proscioglimento per non imputabilità, provvedimenti civili come le interdizioni e inabilitazioni, e le sentenze che dichiarano il fallimento.</p>
+                <div class="section-focus">
+                    <p>Gli <strong>Articoli 3 e 4 del D.P.R. 313/2002</strong> elencano in modo dettagliato le diverse tipologie di provvedimenti soggetti a iscrizione nel casellario giudiziale, delineandone un archivio complesso e multifunzionale. Le iscrizioni non si limitano alle sole <strong>condanne penali definitive</strong> (ad esempio, una sentenza irrevocabile per furto, truffa, o spaccio di stupefacenti), ma abbracciano un ampio spettro di decisioni giudiziarie che incidono sulla posizione giuridica di un individuo. Vengono registrate anche le <strong>sentenze di proscioglimento o non luogo a procedere per non imputabilità</strong>, come nel caso di infermità mentale (Art. 3, co. 1, lett. c), cruciali per la conoscenza della condizione giuridica del soggetto. Sul fronte civile, il casellario registra <strong>provvedimenti di interdizione e inabilitazione</strong> (Art. 3, co. 1, lett. d e e), che limitano la capacità di agire della persona, e le <strong>sentenze che dichiarano il fallimento</strong> (Art. 3, co. 1, lett. g), che incidono sulla capacità patrimoniale e professionale dell'individuo. Vengono inoltre iscritte le <strong>sentenze di proscioglimento o di non luogo a procedere per amnistia o indulto</strong>, nonché quelle che applicano la pena su richiesta delle parti (il cosiddetto <strong>"patteggiamento"</strong>) e le sentenze di condanna che dichiarano la sospensione condizionale della pena. Questa varietà di iscrizioni rende il casellario uno <strong>strumento polifunzionale</strong>, capace di fornire un'immagine articolata dello <strong>status</strong> giuridico di una persona, ben oltre la semplice registrazione delle condanne definitive.</p>
+                    <div class="chart-container">
+                        <canvas id="tipologieIscrizioniChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sezione: Uffici del Casellario -->
+            <section class="section-card">
+                <h2 class="section-title">Uffici del Casellario</h2>
+                <h3 class="section-subtitle">La Rete del Casellario: Dove e Come Operano</h3>
+                <p class="section-text-summary">Il casellario è gestito dagli Uffici del Casellario presso le Procure della Repubblica. Ogni ufficio ha competenza territoriale.</p>
+                <div class="section-focus">
+                    <p>La gestione del casellario giudiziale, come stabilito dagli <strong>Articoli 1 e 2 del D.P.R. 313/2002</strong>, è affidata agli <strong>Uffici del Casellario Giudiziale</strong>, istituiti presso ogni <strong>Procura della Repubblica</strong>. Questi uffici, pur operando a livello decentrato su base territoriale (uno per ogni distretto di Corte d'Appello), sono interconnessi in un <strong>sistema informatico centrale</strong> che garantisce l'uniformità e l'aggiornamento dei dati a livello nazionale. Il loro ruolo è cruciale e comprende diverse funzioni: la <strong>ricezione</strong> dei provvedimenti giudiziari definitivi da parte delle cancellerie dei tribunali e delle corti, la loro accurata <strong>registrazione</strong> nel sistema informatico secondo le specifiche tipologie di iscrizione, e il successivo <strong>rilascio dei certificati</strong> richiesti dagli interessati o dalle autorità legittimate. L'implementazione di un <strong>sistema informatico centralizzato</strong> ha rivoluzionato la gestione del casellario, superando i limiti dei precedenti archivi cartacei e garantendo maggiore <strong>efficienza, rapidità e precisione</strong> nell'erogazione dei servizi. Questo sistema informatizzato permette di consultare le informazioni in tempo reale e di assicurare che ogni certificato rilasciato sia basato sui dati più aggiornati disponibili a livello nazionale.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Iscrizione e Aggiornamento -->
+            <section class="section-card">
+                <h2 class="section-title">Iscrizione e Aggiornamento</h2>
+                <h3 class="section-subtitle">Il Flusso dei Dati: Dall'Aula di Giustizia all'Archivio</h3>
+                <p class="section-text-summary">I provvedimenti giudiziari vengono trasmessi d'ufficio agli Uffici del Casellario per l'iscrizione. Il sistema è in costante aggiornamento.</p>
+                <div class="section-focus">
+                    <p>Il processo di iscrizione e aggiornamento dei dati nel casellario giudiziale è un <strong>meccanismo continuo e d'ufficio</strong>, progettato per assicurare che l'archivio rifletta fedelmente e tempestivamente la situazione giudiziaria di ciascun individuo o ente. Una volta che un provvedimento giudiziario (sia esso una sentenza di condanna definitiva, un'interdizione civile o un provvedimento di proscioglimento che rientra tra le ipotesi di iscrizione) diviene <strong>definitivo e irrevocabile</strong>, la <strong>cancelleria del giudice che ha emesso il provvedimento ha l'obbligo</strong> di trasmetterlo senza indugio, e in via telematica, all'Ufficio del Casellario Giudiziale competente. Questo obbligo di comunicazione è disciplinato da precisi termini e modalità, volti a garantire la massima celerità. L'Ufficio del Casellario riceve questi dati e provvede alla loro <strong>immediata registrazione</strong> nel sistema informatico centrale. Il sistema è quindi in un <strong>costante stato di aggiornamento</strong>: ogni nuova iscrizione, ogni modifica (es. riabilitazione, estinzione del reato) viene immediatamente recepita, garantendo che i certificati rilasciati siano sempre basati sui dati più recenti e accurate disponibili a livello nazionale. Questa automazione e l'obbligatorietà della trasmissione d'ufficio minimizzano il rischio di obsolescenza o incompletezza dei dati.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: I Certificati del Casellario -->
+            <section class="section-card">
+                <h2 class="section-title">I Certificati del Casellario</h2>
+                <h3 class="section-subtitle">Le Porte del Casellario: Tipologie e Finalità</h3>
+                <p class="section-text-summary">Esistono diverse tipologie di certificati, ognuno con finalità specifiche: certificato generale, penale, civile, dei carichi pendenti.</p>
+                <div class="section-focus">
+                    <p>Il D.P.R. 313/2002 disciplina in dettaglio le diverse tipologie di certificati estraibili dal casellario giudiziale, ognuno dei quali risponde a specifiche esigenze informative, come indicato dagli <strong>Articoli 24, 25, 26 e 27</strong>.
+                    <ul>
+                    <li>Il <strong>Certificato Generale (Art. 24)</strong> è il più completo. Contiene tutti i provvedimenti definitivi in materia penale (condanne, proscioglimenti per non imputabilità, etc.), civile (interdizioni, inabilitazioni) e amministrativa (sentenze dichiarative di fallimento). È il certificato richiesto più frequentemente quando si necessita di una panoramica complessiva sulla propria situazione giudiziaria. Tuttavia, è fondamentale ricordare che, per il privato cittadino, opera il <strong>principio di non menzione</strong> per determinate iscrizioni, che vedremo in dettaglio nella prossima slide.</li>
+                    <li>Il <strong>Certificato Penale (Art. 25)</strong> si limita a riportare i soli provvedimenti definitivi in materia penale. Non include quindi iscrizioni civili o amministrative. È utile quando l'interesse si focalizza esclusivamente sui precedenti penali.</li>
+                    <li>Il <strong>Certificato Civile (Art. 26)</strong> contiene esclusivamente i provvedimenti definitivi in materia civile, quali le sentenze di interdizione o inabilitazione, o quelle che dichiarano il fallimento. Questo certificato è spesso richiesto in contesti dove la capacità di agire o la solvibilità economica sono rilevanti.</li>
+                    <li>Il <strong>Certificato dei Carichi Pendenti (Art. 27)</strong>, sebbene non rilasciato dal casellario giudiziale <strong>stricto sensu</strong> ma dall'Ufficio del Casellario del luogo di nascita, attesta l'esistenza di procedimenti penali <strong>in corso</strong>, per i quali non è ancora intervenuta una sentenza definitiva. È cruciale per avere un quadro completo, poiché il casellario si occupa solo del <strong>"giudicato"</strong>.</li>
+                    </ul>
+                    <p>Comprendere la distinzione tra queste tipologie è essenziale per richiedere il certificato appropriato alla propria finalità, evitando di fornire informazioni non necessarie o omettere dati rilevanti.</p>
+                    <div class="chart-container">
+                        <canvas id="certificatiRichiestiChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sezione: Contenuto dei Certificati: Il Principio di Non Menzione -->
+            <section class="section-card">
+                <h2 class="section-title">Contenuto dei Certificati: Il Principio di Non Menzione</h2>
+                <h3 class="section-subtitle">Oltre la Condanna: Cosa Non Compare nei Certificati per il Privato</h3>
+                <p class="section-text-summary">Non tutti i provvedimenti iscritti nel casellario sono menzionati nei certificati rilasciati al privato cittadino (es. patteggiamento, estinzione del reato, riabilitazione).</p>
+                <div class="section-focus">
+                    <p>Il <strong>principio di non menzione</strong>, sancito principalmente dall'<strong>Art. 24, comma 1, del D.P.R. 313/2002</strong>, rappresenta una delle <strong>più importanti garanzie per il cittadino</strong> e un pilastro del sistema del casellario. Esso stabilisce che non tutte le iscrizioni presenti nell'archivio del casellario giudiziale vengano riportate nei certificati rilasciati all'interessato su sua richiesta o richiesta di un privato. La <strong>ratio</strong> di questo principio è chiara e risiede nella <strong>finalità di favorire il reinserimento sociale e professionale dell'individuo</strong>, evitando che precedenti penali di lieve entità, o per i quali siano stati concessi benefici o sia intervenuta un'estinzione del reato, continuino a pregiudicare la vita del soggetto ben oltre l'espiazione della pena.</p>
+                    <ul>
+                    <li>Le sentenze di <strong>applicazione della pena su richiesta delle parti (patteggiamento)</strong>, quando la pena detentiva non supera i due anni e non si tratti di particolari reati (Art. 24, comma 1, lett. a).</li>
+                    <li>Le condanne per le quali è stato concesso il beneficio della <strong>sospensione condizionale della pena</strong> (Art. 24, comma 1, lett. b), purché non sia intervenuta la revoca del beneficio.</li>
+                    <li>Le condanne per le quali è stata concessa la <strong>non menzione nel certificato giudiziale</strong> (Art. 24, comma 1, lett. c), un beneficio che il giudice può concedere su richiesta dell'imputato.</li>
+                    <li>I provvedimenti che dichiarano l'<strong>estinzione del reato per varie cause</strong> (es. amnistia, prescrizione, oblazione).</li>
+                    <li>Le sentenze di condanna per le quali è intervenuta la <strong>riabilitazione</strong> (Art. 24, comma 1, lett. e), che estingue gli effetti penali della condanna.</li>
+                    </ul>
+                    <p>È cruciale sottolineare la <strong>distinzione tra "iscrizione" e "menzione"</strong>: un provvedimento può essere regolarmente iscritto negli archivi del casellario (e quindi visibile all'Autorità Giudiziaria per le sue finalità istituzionali), ma non essere menzionato nel certificato rilasciato al privato. Questo significa che, per esempio, una condanna con pena sospesa non apparirà nel certificato richiesto da un privato per una domanda di lavoro, ma sarà comunque presente nell'archivio e consultabile da un giudice o da altre autorità per scopi legati all'amministrazione della giustizia (es. valutazione della recidiva in un nuovo processo). Questa differenziazione bilancia l'esigenza di completezza informativa per le autorità e quella di reinserimento sociale per l'individuo.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Esempi di Non Menzione -->
+            <section class="section-card">
+                <h2 class="section-title">Esempi di Non Menzione</h2>
+                <h3 class="section-subtitle">Casistiche Specifiche: Quando il Certificato è "Pulito"</h3>
+                <p class="section-text-summary">Approfondimento su specifiche situazioni in cui opera la non menzione: sentenza di patteggiamento, sentenze di condanna per reati estinti per prescrizione o amnistia, condanne con beneficio della non menzione.</p>
+                <div class="section-focus">
+                    <p>Per meglio comprendere il funzionamento del <strong>principio di non menzione</strong>, analizziamo alcuni scenari specifici in cui la presenza di un provvedimento nel casellario non si traduce nella sua visibilità nei certificati rilasciati al privato cittadino:</p>
+                    <ol class="list-decimal list-inside pl-4">
+                        <li class="mb-2"><strong>Sentenza di patteggiamento (Art. 444 c.p.p.):</strong> Se un soggetto ha <strong>"patteggiato"</strong> una pena, ad esempio per un reato di lieve entità, e la pena detentiva inflitta non supera i due anni, la condanna sarà iscritta nel casellario, ma <strong>non verrà menzionata nel certificato richiesto dall'interessato</strong>. Questo consente al soggetto di presentare un certificato <strong>"pulito"</strong> in contesti privati (es. ricerca di un impiego non legato a particolari qualifiche di onorabilità). Tuttavia, per l'Autorità Giudiziaria, tale condanna sarà pienamente visibile e potrà essere considerata, ad esempio, ai fini della recidiva in un futuro processo.</li>
+                        <li class="mb-2"><strong>Condanne con pena sospesa (Art. 163 c.p.):</strong> Se il giudice, pur condannando un imputato, concede il beneficio della <strong>sospensione condizionale della pena</strong>, tale condanna <strong>non sarà menzionata nel certificato richiesto dall'interessato</strong>, purché il beneficio non venga revocato. L'obiettivo è incentivare la buona condotta futura del condannato. Anche in questo caso, l'iscrizione rimane nel casellario per le autorità.</li>
+                        <li class="mb-2"><strong>Reati estinti per prescrizione o amnistia:</strong> Se un reato per il quale vi era stata una condanna è successivamente dichiarato estinto per <strong>prescrizione</strong> (Art. 157 c.p.) o per <strong>amnistia</strong> (Art. 151 c.p.), i relativi provvedimenti <strong>non verranno menzionati</strong> nei certificati rilasciati all'interessato. L'estinzione del reato fa venir meno la punibilità e, di conseguenza, si favorisce la <strong>"dimenticanza" giudiziaria</strong>.</li>
+                        <li class="mb-2"><strong>Riabilitazione (Art. 178 c.p.):</strong> Come già accennato, l'ottenimento della <strong>riabilitazione</strong> comporta l'<strong>eliminazione definitiva degli effetti penali della condanna</strong>, e la relativa iscrizione <strong>non sarà più menzionata in alcun certificato</strong> (se non per specifiche e limitate finalità, es. processi di revisione). Questo è il caso più <strong>"forte"</strong> di non menzione, quasi una cancellazione <strong>de facto</strong> per il privato.</li>
+                    </ol>
+                    <p>Comprendere queste casistiche è fondamentale per distinguere tra l'esistenza di un precedente penale negli archivi e la sua effettiva visibilità nel mondo esterno, a tutela del reinserimento sociale.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Limiti alla Richiesta dei Certificati -->
+            <section class="section-card">
+                <h2 class="section-title">Limiti alla Richiesta dei Certificati</h2>
+                <h3 class="section-subtitle">Chi Può Chiedere e Chi No: Le Restrizioni all'Accesso</h3>
+                <p class="section-text-summary">L'accesso ai certificati è limitato per legge per tutelare la riservatezza dell'interessato. La richiesta può essere fatta dall'interessato o da autorità pubbliche specifiche.</p>
+                <div class="section-focus">
+                    <p>La disciplina del D.P.R. 313/2002, in particolare l'<strong>Art. 39</strong>, pone <strong>rigorosi limiti alla richiesta e al rilascio dei certificati</strong> del casellario giudiziale e dei carichi pendenti. Questa restrizione non è un ostacolo burocratico, ma una <strong>misura essenziale per la tutela della riservatezza</strong> dell'individuo, in linea con i principi costituzionali e con la normativa sulla protezione dei dati personali. L'accesso alle informazioni giudiziarie è infatti considerato un trattamento di dati sensibili e, come tale, deve avvenire solo in presenza di un <strong>legittimo interesse o di una specifica previsione normativa</strong>.</p>
+                    <p>I <strong>soggetti legittimati alla richiesta</strong> sono tassativamente indicati:
+                    <ol class="list-decimal list-inside pl-4">
+                        <li class="mb-2"><strong>L'interessato stesso:</strong> Ogni cittadino ha il <strong>diritto di richiedere il proprio certificato</strong> per conoscere la propria situazione giudiziaria. La richiesta può essere fatta di persona, tramite delegato o via posta/PEC.</li>
+                        <li class="mb-2"><strong>Il difensore dell'interessato:</strong> Nel contesto di un procedimento giudiziario, l'avvocato difensore può richiedere il certificato per conto del proprio assistito per fini di difesa.</li>
+                        <li class="mb-2"><strong>Le Pubbliche Amministrazioni:</strong> Possono richiedere i certificati per <strong>fini istituzionali specifici</strong>, quando ciò sia previsto da una norma di legge o di regolamento (es. per l'ammissione a concorsi, per il rilascio di licenze, per assunzioni in ruoli che richiedono requisiti di onorabilità). Non possono farlo <strong>"a prescindere"</strong> o per mere verifiche generiche.</li>
+                        <li class="mb-2"><strong>L'Autorità Giudiziaria:</strong> Giudici, pubblici ministeri, uffici di sorveglianza possono richiedere i certificati per finalità connesse all'amministrazione della giustizia (es. indagini, processi, esecuzione delle pene).</li>
+                    </ol>
+                    <p>È <strong>assolutamente vietato a soggetti privati o aziende non rientranti nelle categorie previste dalla legge</strong> richiedere direttamente il certificato giudiziale di terzi, a meno che non vi sia un'esplicita autorizzazione dell'interessato (ma anche in questo caso, le finalità devono essere legittime e proporzionate) o una specifica disposizione normativa che lo consenta per determinate finalità (es. assunzione in ruoli sensibili). La violazione di queste disposizioni comporta sanzioni, sia amministrative che penali, in quanto costituisce un'illegittima acquisizione di dati personali sensibili. Questo limite garantisce che le informazioni sui precedenti giudiziari non siano utilizzate in modo discriminatorio o improprio.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Il Casellario Giudiziale Europeo -->
+            <section id="europeo" class="section-card">
+                <h2 class="section-title">Il Casellario Giudiziale Europeo</h2>
+                <h3 class="section-subtitle">La Dimensione Europea: Cooperazione Transnazionale</h3>
+                <p class="section-text-summary">Introduzione al sistema ECRIS (European Criminal Records Information System) e alla sua funzione di interconnessione dei casellari giudiziali degli Stati membri dell'Unione Europea.</p>
+                <div class="section-focus">
+                    <p>Con l'intensificarsi dei flussi di persone e la crescente transnazionalità della criminalità, è emersa la chiara necessità di superare i limiti imposti dalle singole normative nazionali in materia di casellario giudiziale. L'introduzione del <strong>Casellario Giudiziale Europeo</strong>, formalizzato con la <strong>Decisione Quadro 2009/315/GAI del Consiglio</strong> e poi implementato a livello nazionale attraverso l'integrazione nel D.P.R. 313/2002 (in particolare negli <strong>Articoli 28 e 29</strong>), risponde a questa esigenza. Il cuore di questo sistema è l'<strong>ECRIS (European Criminal Records Information System)</strong>, una piattaforma informatica che consente lo <strong>scambio telematico e standardizzato di informazioni sulle condanne</strong> tra le autorità centrali degli Stati membri dell'Unione Europea. Prima di ECRIS, ottenere informazioni sui precedenti penali di un cittadino di un altro Stato membro era un processo lento e spesso inefficiente, basato su rogatorie internazionali. Con ECRIS, invece, le autorità giudiziarie nazionali possono accedere rapidamente ai dati sulle condanne pronunciate in altri Stati membri a carico dei propri cittadini. Questo sistema è fondamentale per contrastare la cosiddetta <strong>"impunità dei confini"</strong>, ovvero la possibilità per i criminali di sfuggire alla giustizia o di godere di benefici penali in un paese, celando precedenti penali commessi in un altro. ECRIS contribuisce in modo significativo a <strong>rafforzare la cooperazione giudiziaria in materia penale</strong> all'interno dell'UE e a garantire che le decisioni giudiziarie siano prese su basi informative complete e aggiornate, indipendentemente dal luogo in cui è stato commesso il reato o pronunciata la condanna.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Funzionamento e Finalità ECRIS -->
+            <section class="section-card">
+                <h2 class="section-title">Funzionamento e Finalità ECRIS</h2>
+                <h3 class="section-subtitle">ECRIS in Azione: Scopo e Meccanismi</h3>
+                <p class="section-text-summary">ECRIS consente lo scambio di informazioni sulle condanne tra gli Stati membri. Quando un cittadino di un altro Stato membro è condannato in Italia, la condanna viene trasmessa al suo Stato di origine.</p>
+                <div class="section-focus">
+                    <p>Il funzionamento di ECRIS, disciplinato dagli <strong>Articoli 28 e 29 del D.P.R. 313/2002</strong>, si basa su un <strong>principio di reciprocità e cooperazione</strong>. Il meccanismo è duplice:
+                    <ol class="list-decimal list-inside pl-4">
+                        <li class="mb-2"><strong>Condanne di cittadini italiani all'estero:</strong> Se un cittadino italiano viene condannato in un altro Stato membro dell'UE, l'autorità giudiziaria di quello Stato trasmette la condanna all'Italia tramite ECRIS. L'Ufficio del Casellario Centrale italiano riceve l'informazione e la registra nel casellario giudiziale nazionale del cittadino italiano, integrandola con le sue condanne interne.</li>
+                        <li class="mb-2"><strong>Condanne di cittadini UE in Italia:</strong> Parallelamente, se un cittadino di un altro Stato membro dell'UE viene condannato in Italia con sentenza definitiva, l'Ufficio del Casellario Giudiziale italiano è tenuto a trasmettere tale informazione all'autorità centrale dello Stato di cittadinanza del condannato, sempre tramite la piattaforma ECRIS.</li>
+                    </ol>
+                    <p>Le <strong>finalità</strong> di questo scambio sono molteplici e cruciali:
+                    <ul>
+                        <li><strong>Identificazione dei recidivi:</strong> Permette ai giudici nazionali di avere un quadro completo dei precedenti penali, anche quelli commessi all'estero, facilitando l'applicazione di pene adeguate e la valutazione della recidiva.</li>
+                        <li><strong>Prevenzione di reati:</strong> Contribuisce a prevenire la commissione di nuovi reati, in quanto i precedenti penali transnazionali sono noti alle autorità competenti.</li>
+                        <li><strong>Agevolazione delle procedure giudiziarie:</strong> Semplifica e velocizza le indagini e i processi, evitando la necessità di lunghe e complesse rogatorie internazionali.</li>
+                        <li><strong>Garanzia del principio ne bis in idem:</strong> Contribuisce a evitare che una persona sia giudicata due volte per lo stesso fatto in Stati diversi.</li>
+                    </ul>
+                    <p>Un <strong>esempio pratico</strong> chiarisce il meccanismo: un cittadino francese viene condannato per truffa in Italia con sentenza definitiva. L'Ufficio del Casellario italiano provvede a inviare le informazioni relative a questa condanna al Ministero della Giustizia francese tramite ECRIS. La Francia riceverà questa informazione e la registrerà nel proprio casellario giudiziale relativo a quel cittadino, che risulterà quindi avere un precedente anche nel suo paese d'origine. Questo assicura che il suo <strong>curriculum giudiziario</strong> sia completo a livello europeo.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Impatto sull'Italia ECRIS -->
+            <section class="section-card">
+                <h2 class="section-title">Impatto sull'Italia ECRIS</h2>
+                <h3 class="section-subtitle">Integrazione e Ramificazioni: Benefici e Sfide</h3>
+                <p class="section-text-summary">L'Italia, come Stato membro, partecipa attivamente a ECRIS, scambiando e ricevendo informazioni.</p>
+                <div class="section-focus">
+                    <p>L'adesione e la piena operatività dell'Italia nel sistema ECRIS hanno comportato un <strong>impatto significativo sulla giustizia nazionale</strong>, portando sia notevoli <strong>benefici</strong> sia alcune <strong>sfide</strong> ancora da affrontare.</p>
+                    <ul>
+                        <li><strong>Maggiore completezza delle informazioni:</strong> Le autorità giudiziarie italiane hanno ora accesso a un quadro più esaustivo dei precedenti penali dei soggetti indagati o imputati, inclusi quelli commessi in altri Paesi UE. Questo è fondamentale per una corretta applicazione della legge, ad esempio nella valutazione della pericolosità sociale, nella concessione di benefici penali o nell'identificazione di pattern criminosi transnazionali.</li>
+                        <li><strong>Velocità ed efficienza nelle indagini:</strong> La possibilità di accedere telematicamente e in tempi rapidi a informazioni che in passato richiedevano lunghe e complesse procedure di cooperazione giudiziaria (es. rogatorie internazionali) ha notevolmente snellito le indagini penali.</li>
+                        <li><strong>Rafforzamento della lotta alla criminalità transnazionale:</strong> ECRIS è uno strumento cruciale per contrastare organizzazioni criminali che operano oltre i confini, fornendo un meccanismo efficace per il tracciamento dei precedenti penali dei loro membri in tutta l'UE.</li>
+                    </ul>
+                    <p>Tuttavia, l'integrazione nel sistema ECRIS non è priva di <strong>sfide</strong>:
+                    <ul>
+                        <li><strong>Tutela della privacy:</strong> La circolazione di dati giudiziari sensibili a livello transnazionale richiede un'attenzione ancora maggiore alla protezione dei dati personali. Occorre garantire che lo scambio avvenga nel rispetto rigoroso dei principi del GDPR e delle normative nazionali sulla privacy, con meccanismi robusti di sicurezza e controllo.</li>
+                        <li><strong>Armonizzazione delle normative:</strong> Sebbene ECRIS standardizzi il formato dello scambio di dati, le differenze tra i sistemi giuridici dei vari Stati membri (es. tipologie di reati, sistemi sanzionatori, effetti delle condanne) possono talvolta rendere complessa l'interpretazione e l'utilizzo delle informazioni ricevute.</li>
+                        <li><strong>Aggiornamento e interoperabilità tecnologica:</strong> Mantenere un'elevata interoperabilità tra i diversi sistemi nazionali e garantire che tutte le informazioni siano aggiornate e fruibili richiede continui investimenti tecnologici e un costante coordinamento tra gli Stati membri.</li>
+                    </ul>
+                    <p>Nonostante queste sfide, l'integrazione italiana in ECRIS rappresenta un <strong>passo avanti cruciale</strong> verso una giustizia penale europea più coesa ed efficace.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: L'Anagrafe delle Sanzioni Amministrative Dipendenti da Reato -->
+            <section id="amministrative" class="section-card">
+                <h2 class="section-title">L'Anagrafe delle Sanzioni Amministrative Dipendenti da Reato</h2>
+                <h3 class="section-subtitle">Un Nuovo Registro: L'Anagrafe Delle Sanzioni Amministrative</h3>
+                <p class="section-text-summary">Il Testo Unico ha introdotto un'anagrafe specifica per le sanzioni amministrative dipendenti da reato, distinguendole dalle sanzioni penali.</p>
+                <div class="section-focus">
+                    <p>Una delle innovazioni più significative introdotte dal D.P.R. 313/2002 è stata l'istituzione dell'<strong>Anagrafe delle sanzioni amministrative dipendenti da reato</strong>, disciplinata dagli <strong>Articoli 30 e 31</strong>. Prima di questa normativa, non esisteva un archivio centralizzato e organico dedicato specificamente a queste sanzioni. La <strong>ratio</strong> di questa creazione risiede nella necessità di distinguere, anche a livello di archiviazione, la natura e il soggetto delle sanzioni amministrative rispetto a quelle penali. Le sanzioni amministrative dipendenti da reato sono, per eccellenza, quelle previste dal <strong>Decreto Legislativo 8 giugno 2001, n. 231</strong>, che ha introdotto nell'ordinamento italiano la <strong>responsabilità amministrativa degli enti</strong> (persone giuridiche, società, associazioni) per determinati reati commessi nel loro interesse o a loro vantaggio da soggetti che ricoprono posizioni apicali o da sottoposti. Non si tratta, quindi, di sanzioni penali comminate all'individuo, ma di <strong>sanzioni di natura "amministrativa" (pecuniarie, interdittive)</strong> inflitte all'ente per la mancanza di un adeguato modello di organizzazione e gestione atto a prevenire la commissione di reati. L'Anagrafe nasce quindi dall'esigenza di monitorare specificamente queste forme di responsabilità <strong>"para-penale"</strong> delle persone giuridiche, che hanno un impatto significativo sul mondo economico e imprenditoriale. Questo registro fornisce uno strumento di trasparenza e controllo sulla condotta delle imprese, distinguendosi chiaramente dal casellario giudiziale che, pur potendo registrare sentenze di fallimento o interdizione civile, è primariamente focalizzato sulla storia giudiziaria delle persone fisiche.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Contenuto e Finalità Anagrafe -->
+            <section class="section-card">
+                <h2 class="section-title">Contenuto e Finalità Anagrafe</h2>
+                <h3 class="section-subtitle">Cosa Contiene l'Anagrafe: Dati e Scopi</h3>
+                <p class="section-text-summary">L'anagrafe registra i provvedimenti definitivi che applicano sanzioni amministrative dipendenti da reato a persone giuridiche, enti e associazioni.</p>
+                <div class="section-focus">
+                    <p>L'Anagrafe delle sanzioni amministrative dipendenti da reato, ai sensi degli <strong>Articoli 30 e 31 del D.P.R. 313/2002</strong>, ha un contenuto e delle finalità molto precise, distinti dal casellario giudiziale. Questo registro è destinato a raccogliere <strong>esclusivamente i provvedimenti giudiziari definitivi</strong> che applicano le sanzioni amministrative previste dal D.Lgs. 231/2001 (e da altre normative specifiche che prevedano sanzioni amministrative in dipendenza della commissione di un reato) a:
+                    <ul>
+                        <li><strong>Persone giuridiche:</strong> Società di capitali, società di persone, cooperative.</li>
+                        <li><strong>Enti:</strong> Enti pubblici economici, consorzi.</li>
+                        <li><strong>Associazioni:</strong> Anche se prive di personalità giuridica, qualora a esse siano applicabili le sanzioni del D.Lgs. 231/2001.</li>
+                    </ul>
+                    <p>Le sanzioni registrate possono essere di diverse tipologie: <strong>sanzioni pecuniarie</strong> (le più comuni), <strong>sanzioni interdittive</strong> (interdizione dall'esercizio di attività, sospensione o revoca di autorizzazioni, divieto di contrarre con la PA, esclusione da agevolazioni), la <strong>confisca</strong> del profitto del reato e la <strong>pubblicazione della sentenza di condanna</strong>.</p>
+                    <p>La <strong>finalità</strong> principale di questa Anagrafe è garantire la <strong>massima trasparenza sulla condotta degli enti e delle imprese</strong>, consentendo alle autorità pubbliche e, in determinati contesti, anche ai privati che hanno un interesse qualificato, di verificare l'eventuale sussistenza di responsabilità amministrative derivanti da reato. Questo è cruciale per la prevenzione di reati economici e finanziari, per la valutazione della moralità e affidabilità di un'impresa (ad esempio, in vista di una partecipazione a gare d'appalto pubbliche o di una richiesta di finanziamenti) e per l'applicazione di misure interdittive. Un esempio calzante è quello di <strong>un'azienda che viene sanzionata con una pesante multa e con il divieto di contrattare con la Pubblica Amministrazione</strong> per due anni, a seguito di un reato di corruzione commesso da un suo dirigente nell'interesse della società. Questo provvedimento verrà iscritto nell'Anagrafe delle sanzioni amministrative, rendendo pubblica tale incapacità e influenzando la sua partecipazione a future gare d'appalto.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Differenze con il Casellario Giudiziale (Anagrafe vs Casellario) -->
+            <section class="section-card">
+                <h2 class="section-title">Differenze con il Casellario Giudiziale</h2>
+                <h3 class="section-subtitle">Due Registri, Due Scopi: Confronto tra Casellario e Anagrafe</h3>
+                <p class="section-text-summary">Pur avendo punti di contatto, il casellario giudiziale e l'anagrafe delle sanzioni amministrative hanno finalità e oggetti di registrazione distinti.</p>
+                <div class="section-focus">
+                    <p>Sebbene sia il casellario giudiziale sia l'anagrafe delle sanzioni amministrative dipendenti da reato siano strumenti di raccolta di informazioni giudiziarie, è fondamentale comprenderne le <strong>distinzioni sostanziali</strong> in termini di soggetti interessati, natura dei provvedimenti e finalità primarie, pur riconoscendo alcune <strong>intersezioni</strong>.</p>
+                    <p>Le principali <strong>differenze</strong> possono essere così sintetizzate:</p>
+                    <ol class="list-decimal list-inside pl-4">
+                        <li class="mb-2"><strong>Soggetti Interessati:</strong>
+                            <ul>
+                                <li><strong>Casellario Giudiziale:</strong> È primariamente dedicato alle <strong>persone fisiche</strong>. Registra le loro condanne penali, i provvedimenti civili (interdizioni, inabilitazioni) e le sentenze di fallimento.</li>
+                                <li><strong>Anagrafe delle Sanzioni Amministrative:</strong> È specificamente dedicata alle <strong>persone giuridiche, enti e associazioni</strong>. Registra le sanzioni amministrative derivanti dalla commissione di reati, come quelle previste dal D.Lgs. 231/2001.</li>
+                            </ul>
+                        </li>
+                        <li class="mb-2"><strong>Natura dei Provvedimenti:</strong>
+                            <ul>
+                                <li><strong>Casellario Giudiziale:</strong> Si concentra principalmente su provvedimenti di natura <strong>penale</strong> (condanne, proscioglimenti) e <strong>civile</strong> (interdizioni, inabilitazioni, fallimento) che incidono sulla libertà personale o sulla capacità giuridica dell'individuo.</li>
+                                <li><strong>Anagrafe delle Sanzioni Amministrative:</strong> Registra provvedimenti di natura <strong>amministrativa</strong> (sebbene dipendenti da reato), come sanzioni pecuniarie, interdittive, confische o la pubblicazione della sentenza, che colpiscono il patrimonio o la capacità operativa dell'ente.</li>
+                            </ul>
+                        </li>
+                        <li class="mb-2"><strong>Finalità Primarie:</strong>
+                            <ul>
+                                <li><strong>Casellario Giudiziale:</strong> Ha lo scopo di fornire un quadro della <strong>"storia giudiziaria"</strong> di una persona fisica, utile per l'applicazione della legge penale (recidiva, benefici), per requisiti di onorabilità (concorsi, licenze) e per la tutela della reputazione.</li>
+                                <li><strong>Anagrafe delle Sanzioni Amministrative:</strong> Mira a garantire la <strong>trasparenza e la legalità delle attività economiche</strong>, fornendo informazioni sulla responsabilità degli enti, essenziali per la prevenzione della criminalità d'impresa e per la valutazione dell'affidabilità di soggetti economici (es. partecipazione a gare d'appalto).</li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <p>Le <strong>intersezioni</strong> si verificano quando un reato commesso da una persona fisica nell'interesse di un ente comporta sia una condanna per l'individuo (registrata nel casellario) sia una sanzione amministrativa per l'ente (registrata nell'anagrafe). Sono due conseguenze distinte dello stesso fatto, archiviate in registri differenti per la loro diversa natura giuridica.</p>
+                    <div class="chart-container">
+                        <canvas id="confrontoCasellarioAnagrafeChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sezione: I Carichi Pendenti -->
+            <section id="pendenti" class="section-card">
+                <h2 class="section-title">I Carichi Pendenti</h2>
+                <h3 class="section-subtitle">Cos'è il Certificato dei Carichi Pendenti: Lo Stato del Processo in Corso</h3>
+                <p class="section-text-summary">Il certificato dei carichi pendenti attesta l'esistenza di procedimenti penali in corso, anche se non ancora definitivi.</p>
+                <div class="section-focus">
+                    <p>Il certificato dei <strong>carichi pendenti</strong>, disciplinato dall'<strong>Art. 27 del D.P.R. 313/2002</strong>, si distingue nettamente dal casellario giudiziale per la sua finalità e il suo oggetto. Mentre il casellario si occupa di provvedimenti giudiziari <strong>definitivi e irrevocabili</strong> (il <strong>"giudicato"</strong>), il certificato dei carichi pendenti fornisce informazioni relative a <strong>procedimenti penali in corso</strong>, per i quali non è ancora intervenuta una sentenza definitiva. In altre parole, esso attesta l'esistenza di <strong>un'accusa o di un'indagine in atto</strong> a carico di una persona, anche se il processo è ancora nella fase iniziale (indagini preliminari, udienza preliminare) o in fase dibattimentale. Questo certificato è rilasciato dall'Ufficio del Casellario Giudiziale presso la Procura della Repubblica del luogo di nascita dell'interessato (o del luogo di residenza per i nati all'estero), in quanto è lì che si concentra l'anagrafe nazionale dei carichi pendenti. La sua importanza emerge in tutte quelle situazioni in cui la legge richiede non solo l'assenza di condanne definitive, ma anche l'assenza di procedimenti penali in corso, al fine di valutare l'assenza di <strong>"macchie"</strong> sulla condotta di un individuo. Esempi tipici includono la partecipazione a <strong>concorsi pubblici</strong> che richiedono una condotta incensurabile, la richiesta di specifiche <strong>licenze o autorizzazioni</strong> (es. licenza di porto d'armi), o in alcune procedure relative a incarichi fiduciari dove la piena trasparenza sullo <strong>status</strong> giudiziario è fondamentale.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Contenuto e Finalità Carichi Pendenti -->
+            <section class="section-card">
+                <h2 class="section-title">Contenuto e Finalità Carichi Pendenti</h2>
+                <h3 class="section-subtitle">Informazioni in Fieri: Cosa Rileva il Certificato</h3>
+                <p class="section-text-summary">Il certificato dei carichi pendenti riporta l'esistenza di procedimenti penali per i quali non è ancora intervenuta una sentenza definitiva.</p>
+                <div class="section-focus">
+                    <p>Il contenuto del certificato dei carichi pendenti, come delineato dall'<strong>Art. 27 del D.P.R. 313/2002</strong>, è estremamente specifico e mira a fornire un quadro chiaro dello stato di eventuali procedimenti penali in corso a carico del richiedente. Non si tratta di un'attestazione di colpevolezza, ma della semplice indicazione che un determinato soggetto è attualmente parte di un procedimento giudiziario. Il certificato riporta:
+                    <ul>
+                        <li>Le <strong>generalità del soggetto</strong> a cui si riferisce.</li>
+                        <li>Il <strong>reato o i reati contestati</strong> o per i quali si sta procedendo (es. <strong>"furto"</strong>, <strong>"truffa"</strong>, <strong>"lesioni personali"</strong>).</li>
+                        <li>La <strong>fase e lo stato del procedimento</strong> (es. <strong>"indagini preliminari"</strong>, <strong>"udienza preliminare"</strong>, <strong>"dibattimento"</strong>, <strong>"pendente in appello"</strong>).</li>
+                        <li>L'<strong>Autorità Giudiziaria competente</strong> che sta procedendo (es. Procura della Repubblica di Roma, Tribunale di Milano, Corte d'Appello di Napoli).</li>
+                        <li>La <strong>data di iscrizione</strong> del procedimento nel registro dei carichi pendenti.</li>
+                    </ul>
+                    <p>La <strong>finalità</strong> principale di questo certificato è di permettere alle pubbliche amministrazioni, agli enti o ai privati che ne abbiano un legittimo interesse e siano autorizzati per legge, di valutare se la pendenza di un procedimento penale sia un ostacolo al rilascio di una determinata autorizzazione, all'ammissione a un concorso, all'affidamento di un incarico o a qualsiasi altra situazione in cui l'assenza di procedimenti in corso è considerata un requisito di idoneità o affidabilità. Ad esempio, se un individuo è sotto indagine preliminare per un reato contro la Pubblica Amministrazione e richiede la partecipazione a un concorso pubblico per un ruolo sensibile, il certificato dei carichi pendenti renderà visibile questa situazione, permettendo all'amministrazione di valutare la sua ammissione in base alle normative del concorso. È importante sottolineare che la pendenza di un carico non equivale a una condanna, ma è un dato che può essere rilevante per la valutazione di requisiti soggettivi.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Differenze con il Casellario Giudiziale (Carichi Pendenti vs Casellario) -->
+            <section class="section-card">
+                <h2 class="section-title">Differenze con il Casellario Giudiziale</h2>
+                <h3 class="section-subtitle">Casellario vs. Carichi Pendenti: Chiarire le Distinzioni</h3>
+                <p class="section-text-summary">La differenza chiave risiede nella definitività del provvedimento. Il casellario registra solo ciò che è definitivo, i carichi pendenti ciò che è in corso.</p>
+                <div class="section-focus">
+                    <p>Per evitare confusioni e malintesi, è cruciale distinguere con precisione tra il <strong>casellario giudiziale</strong> e il <strong>certificato dei carichi pendenti</strong>. Sebbene entrambi forniscano informazioni sulla storia giudiziaria di un individuo, lo fanno con riferimento a fasi processuali e tipologie di provvedimenti fondamentalmente diverse.</p>
+                    <p>La <strong>differenza chiave</strong> risiede nel concetto di <strong>definitività del provvedimento</strong>:</p>
+                    <ul>
+                        <li><strong>Casellario Giudiziale:</strong> Registra esclusivamente i <strong>provvedimenti giudiziari definitivi e irrevocabili</strong>. Questo significa che un provvedimento viene iscritto nel casellario solo dopo che sono stati esauriti tutti i gradi di giudizio o sono scaduti i termini per l'impugnazione. È il registro del <strong>"giudicato"</strong>, ciò che è stato deciso in via definitiva dal sistema giudiziario.</li>
+                        <li><strong>Certificato dei Carichi Pendenti:</strong> Al contrario, attesta l'esistenza di <strong>procedimenti penali in corso</strong>, per i quali non è ancora intervenuta una sentenza definitiva. Si riferisce quindi a situazioni di <strong>"pendenza" processuale</strong>, dove l'esito non è ancora certo.</li>
+                    </ul>
+                    <p>Questa distinzione ha <strong>implicazioni pratiche notevoli</strong>:</p>
+                    <ul>
+                        <li>Un individuo potrebbe avere un <strong>certificato del casellario giudiziale "pulito"</strong> (cioè senza menzioni di condanne o altri provvedimenti pregiudizievoli per il privato, in virtù del <strong>principio di non menzione</strong>), ma avere contemporaneamente <strong>uno o più carichi pendenti</strong> a suo carico. Ciò significa che, pur non avendo condanne definitive, è sotto indagine o processo per presunti reati.</li>
+                        <li>Viceversa, un soggetto con vecchie condanne definitive (menzionate o meno nel certificato) potrebbe non avere più alcun carico pendente, avendo concluso tutti i suoi iter processuali.</li>
+                    </ul>
+                    <p>In sintesi, il casellario ci dice <strong>"cosa è stato deciso"</strong>, mentre i carichi pendenti ci dicono <strong>"cosa è ancora in corso di decisione"</strong>. Entrambi sono strumenti informativi validi, ma devono essere interpretati alla luce delle rispettive finalità e del principio di definitività che li governa.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Gestione, Accesso e Cancellazione dei Dati -->
+            <section id="gestione" class="section-card">
+                <h2 class="section-title">Gestione, Accesso e Cancellazione dei Dati</h2>
+                <h3 class="section-subtitle">Sistema Informatico del Casellario: Efficienza e Sicurezza dei Dati</h3>
+                <p class="section-text-summary">L'intero sistema del casellario è gestito attraverso un'infrastruttura informatica centrale, che garantisce l'accuratezza e la velocità delle informazioni.</p>
+                <div class="section-focus">
+                    <p>La modernizzazione del sistema giudiziario italiano ha trovato nel D.P.R. 313/2002 uno dei suoi pilastri, soprattutto grazie all'istituzione del <strong>Sistema Informatico del Casellario (SIC)</strong>, come previsto dall'<strong>Art. 5</strong>. Questo sistema non è semplicemente un database, ma una complessa infrastruttura tecnologica centrale che interconnette tutti gli Uffici del Casellario Giudiziale presenti presso le Procure della Repubblica su tutto il territorio nazionale.</p>
+                    <ul>
+                        <li><strong>Centralizzazione e Unicità dei Dati:</strong> Tutti i provvedimenti iscritti nel casellario, provenienti da ogni distretto giudiziario, confluiscono in un unico archivio digitale. Questo elimina il rischio di duplicazioni, incoerenze o omissioni che erano frequenti nei precedenti sistemi frammentati e cartacei.</li>
+                        <li><strong>Accuratezza e Tempestività:</strong> L'obbligo di trasmissione telematica e l'aggiornamento in tempo reale dei dati garantiscono che le informazioni siano sempre accurate e disponibili con la massima tempestività. Ciò è fondamentale per l'Autorità Giudiziaria, che necessita di dati aggiornati per le proprie decisioni, e per i cittadini che richiedono i certificati.</li>
+                        <li><strong>Efficienza Operativa:</strong> La digitalizzazione ha semplificato e velocizzato tutte le operazioni di gestione del casellario, dalla registrazione delle iscrizioni al rilascio dei certificati, riducendo i tempi di attesa e snellendo i procedimenti amministrativi.</li>
+                        <li><strong>Sicurezza dei Dati:</strong> Data la natura sensibile delle informazioni contenute nel casellario, il SIC è progettato con elevati standard di sicurezza informatica. Sono implementate misure tecniche e organizzative rigorose per proteggere i dati da accessi non autorizzati, alterazioni, diffusioni illecite o distruzione. Questo include protocolli di crittografia, sistemi di autenticazione e autorizzazione degli utenti, e procedure di <strong>backup</strong> e recupero dati. La conformità alle normative sulla protezione dei dati, in particolare al <strong>GDPR</strong>, è un requisito imprescindibile.</li>
+                    </ul>
+                    <p>In sintesi, il Sistema Informatico del Casellario rappresenta il <strong>"cuore" tecnologico</strong> del D.P.R. 313/2002, essenziale per la sua efficacia e per garantire la fiducia del pubblico nella gestione delle informazioni giudiziarie.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Diritto di Accesso dell'Interessato -->
+            <section class="section-card">
+                <h2 class="section-title">Diritto di Accesso dell'Interessato</h2>
+                <h3 class="section-subtitle">La Tua Informazione, Il Tuo Diritto: Come il Cittadino Controlla i Propri Dati</h3>
+                <p class="section-text-summary">Ogni cittadino ha il diritto di accedere ai dati che lo riguardano presenti nel casellario e nell'anagrafe delle sanzioni amministrative.</p>
+                <div class="section-focus">
+                    <p>Il <strong>diritto di accesso dell'interessato</strong>, sancito dall'<strong>Art. 22 del D.P.R. 313/2002</strong> e rafforzato dai principi del <strong>Regolamento Generale sulla Protezione dei Dati (GDPR)</strong>, è un pilastro fondamentale della tutela della privacy e della trasparenza amministrativa. Ogni cittadino ha il <strong>diritto inalienabile</strong> di conoscere quali informazioni personali, e in particolare quali dati giudiziari, sono registrate a suo nome nel casellario giudiziale e nell'anagrafe delle sanzioni amministrative dipendenti da reato. Questo diritto non è solo una facoltà, ma una vera e propria <strong>garanzia legale</strong> che consente all'individuo di esercitare un controllo sulle proprie informazioni sensibili.</p>
+                    <p>Le <strong>modalità di esercizio</strong> di questo diritto sono chiare: l'interessato può richiedere il proprio certificato generale (o penale/civile, a seconda dell'esigenza) presso qualsiasi Ufficio del Casellario Giudiziale presente presso le Procure della Repubblica sul territorio nazionale, indipendentemente dal suo luogo di nascita o residenza. La richiesta può essere presentata di persona (con documento di identità valido), tramite un delegato (con delega scritta e copia dei documenti di identità di delegante e delegato), o anche a distanza (via posta, o, se abilitati, tramite PEC con firma digitale).</p>
+                    <ul>
+                        <li><strong>Trasparenza:</strong> Consente al cittadino di verificare l'esattezza e la completezza dei dati che lo riguardano, evitando sorprese in contesti dove il certificato è richiesto (es. concorsi, assunzioni).</li>
+                        <li><strong>Tutela dei Diritti:</strong> È il presupposto per l'esercizio di altri diritti, come il <strong>diritto di rettifica o di cancellazione</strong>, qualora i dati presenti risultino errati o illegittimamente iscritti. Permette al cittadino di agire prontamente per correggere eventuali inesattezze che potrebbero altrimenti causare pregiudizi.</li>
+                    </ul>
+                    <p>In sintesi, il diritto di accesso è la <strong>prima linea di difesa</strong> per la tutela della reputazione e della sfera giuridica dell'individuo in relazione ai propri precedenti giudiziari.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Diritto di Rettifica e Cancellazione -->
+            <section class="section-card">
+                <h2 class="section-title">Diritto di Rettifica e Cancellazione</h2>
+                <h3 class="section-subtitle">Precisione e Correzione: Tutelare l'Esattezza delle Informazioni</h3>
+                <p class="section-text-summary">L'interessato ha il diritto di chiedere la rettifica di dati errati o la cancellazione di dati illegittimamente iscritti.</p>
+                <div class="section-focus">
+                    <p>L'<strong>Art. 40 del D.P.R. 313/2002</strong> codifica esplicitamente il <strong>diritto alla rettifica e alla cancellazione</strong> dei dati personali presenti nel casellario giudiziale e nell'anagrafe delle sanzioni amministrative. Questo diritto è una <strong>garanzia fondamentale</strong> per l'interessato, strettamente collegata al diritto di accesso e rafforzata dai principi generali della protezione dei dati personali, in particolare dal <strong>GDPR</strong>, che enfatizza l'accuratezza e l'aggiornamento dei dati.</p>
+                    <p>Il diritto di <strong>rettifica</strong> si applica quando i dati iscritti nel casellario o nell'anagrafe sono <strong>errati, incompleti o non aggiornati</strong> a causa di un mero errore materiale o di una omissione. Ad esempio, potrebbe trattarsi di un'inesattezza nella data di nascita, nelle generalità del soggetto o nel riferimento al provvedimento giudiziario. L'interessato, una volta verificata l'inesattezza tramite il proprio diritto di accesso, può presentare un'istanza all'Ufficio del Casellario per chiedere la correzione.</p>
+                    <p>Il diritto di <strong>cancellazione</strong> opera in casi più specifici e gravi, quando l'iscrizione è avvenuta <strong>illegittimamente o senza titolo</strong>, ovvero in assenza dei presupposti di legge. Ad esempio, se un provvedimento che non rientra tra quelli soggetti a iscrizione è stato comunque registrato, o se un'iscrizione avrebbe dovuto essere eliminata d'ufficio (es. per morte del soggetto) e ciò non è avvenuto. È importante notare che la cancellazione di un'iscrizione già legittimamente avvenuta è un evento molto raro e si verifica solo in specifiche circostanze previste dalla legge (come ad esempio la morte del condannato o l'inesistenza del provvedimento che ha dato luogo all'iscrizione).</p>
+                    <p>La <strong>procedura</strong> per la richiesta di rettifica o cancellazione prevede la presentazione di un'istanza motivata all'Ufficio del Casellario competente, corredata della documentazione che comprova l'errore o l'illegittimità dell'iscrizione. L'Ufficio è tenuto a verificare la fondatezza dell'istanza e, se del caso, a procedere con le opportune modifiche o eliminazioni. Questo meccanismo assicura che il casellario rifletta sempre la situazione giuridica più accurata e legittima dell'individuo, prevenendo danni alla sua reputazione o discriminazioni ingiuste basate su informazioni errate o obsolete.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: La Riabilitazione e i suoi Effetti -->
+            <section class="section-card">
+                <h2 class="section-title">La Riabilitazione e i suoi Effetti</h2>
+                <h3 class="section-subtitle">Oltre la Pena: Il Reinserimento Sociale</h3>
+                <p class="section-text-summary">La riabilitazione estingue gli effetti penali della condanna e comporta la cancellazione della stessa dai certificati del casellario giudiziale.</p>
+                <div class="section-focus">
+                    <p>La <strong>riabilitazione</strong>, disciplinata dagli <strong>Articoli 178 e seguenti del Codice Penale</strong>, è un istituto di fondamentale importanza nel sistema giuridico italiano, che mira a favorire il <strong>pieno reinserimento sociale del condannato</strong> che ha dato prova di buona condotta dopo l'espiazione della pena. La sua principale conseguenza, strettamente correlata al D.P.R. 313/2002, è l'<strong>estinzione delle pene accessorie e di ogni altro effetto penale della condanna</strong>.</p>
+                    <ol class="list-decimal list-inside pl-4">
+                        <li class="mb-2">Siano decorsi almeno <strong>tre anni</strong> dal giorno in cui la pena è stata eseguita o si è estinta (il termine è di otto anni per i recidivi e di dieci anni per i delinquenti abituali, professionali o per tendenza).</li>
+                        <li class="mb-2">Il condannato abbia dato prova effettiva e costante di <strong>buona condotta</strong>, dimostrando di aver intrapreso un percorso di recupero sociale e di non aver commesso ulteriori reati.</li>
+                        <li class="mb-2">Il condannato abbia adempiuto le obbligazioni civili derivanti dal reato, salvo che dimostri l'impossibilità di farlo.</li>
+                    </ol>
+                    <p>La domanda di riabilitazione viene presentata al <strong>Tribunale di Sorveglianza</strong> competente. Una volta concessa, la riabilitazione produce un effetto cruciale sul casellario giudiziale: ai sensi dell'<strong>Art. 24, comma 1, lettera e), del D.P.R. 313/2002</strong>, la condanna per la quale è intervenuta la riabilitazione <strong>non viene più menzionata in alcun certificato</strong> richiesto dall'interessato o da privati. Questo significa che, per tutti gli effetti pratici legati alla vita civile e professionale (es. partecipazione a concorsi, richiesta di licenze, rapporti con privati), la persona riabilitata torna ad essere <strong>"incensurata"</strong> dal punto di vista giudiziario. Si tratta di un vero e proprio <strong>"diritto all'oblio giudiziario"</strong>, che consente al soggetto di voltare pagina, rimuovendo gli ostacoli derivanti dai precedenti penali e facilitando il pieno reintegro nella società senza la stigmatizzazione di una condanna passata.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Altri Casi di Cancellazione o Non Menzione -->
+            <section class="section-card">
+                <h2 class="section-title">Altri Casi di Cancellazione o Non Menzione</h2>
+                <h3 class="section-subtitle">Quando le Tracce Scompaiono: Estinzione del Reato, Sospensione Condizionale</h3>
+                <p class="section-text-summary">Oltre alla riabilitazione, esistono altri casi in cui le iscrizioni non vengono menzionate nei certificati rilasciati all'interessato, come l'estinzione del reato per decorso del tempo o la sospensione condizionale della pena.</p>
+                <div class="section-focus">
+                    <p>Oltre al fondamentale istituto della riabilitazione, il D.P.R. 313/2002 prevede una serie di altre ipotesi in cui le iscrizioni presenti nel casellario giudiziale <strong>non vengono menzionate</strong> nei certificati rilasciati al privato cittadino (principalmente Art. 24). È importante ribadire la distinzione tra <strong>"cancellazione"</strong> dell'iscrizione (che si verifica solo in casi eccezionali, come l'inesistenza del provvedimento o la morte del soggetto) e <strong>"non menzione"</strong> (l'iscrizione rimane nell'archivio ma non appare nei certificati per il privato).</p>
+                    <p>Le principali casistiche di <strong>non menzione</strong> (oltre alla riabilitazione) sono:
+                    <ol class="list-decimal list-inside pl-4">
+                        <li class="mb-2"><strong>Estinzione del reato per decorso del tempo o altre cause:</strong> Se un reato per il quale è intervenuta una condanna è successivamente dichiarato estinto per <strong>prescrizione</strong> (Art. 157 c.p.), <strong>amnistia</strong> (Art. 151 c.p.), o altre cause di estinzione del reato (es. morte del reo prima della condanna definitiva, Art. 150 c.p.), la condanna iscritta <strong>non sarà menzionata</strong> nei certificati per il privato. La <strong>ratio</strong> è che, venuta meno la punibilità, viene meno anche l'interesse pubblico alla sua pubblicità per il cittadino.</li>
+                        <li class="mb-2"><strong>Sospensione condizionale della pena non revocata (Art. 163 c.p.):</strong> Se il giudice, al momento della condanna, ha concesso il beneficio della <strong>sospensione condizionale della pena</strong> (cioè la pena non viene eseguita a condizione che il condannato non commetta altri reati per un certo periodo di tempo), tale condanna <strong>non verrà menzionata</strong> nel certificato richiesto dal privato, a meno che il beneficio non venga revocato (ad esempio, a seguito della commissione di un nuovo reato). Questo è un incentivo alla buona condotta.</li>
+                        <li class="mb-2"><strong>Applicazione della pena su richiesta delle parti (Patteggiamento, Art. 444 c.p.p.):</strong> Se la pena irrogata non supera i due anni di reclusione (o l'equivalente in pena pecuniaria), la sentenza di patteggiamento <strong>non è menzionata</strong> nel certificato richiesto dall'interessato. Ciò consente a chi ha definito una vicenda giudiziaria con questo rito, spesso per reati di minore gravità, di non subire un pregiudizio sociale persistente.</li>
+                        <li class="mb-2"><strong>Beneficio della non menzione nel certificato giudiziale:</strong> In alcuni casi, lo stesso giudice può concedere, su richiesta dell'imputato, che la condanna non sia menzionata nel certificato giudiziale rilasciato all'interessato. Questo beneficio è discrezionale e viene concesso in base alla gravità del reato e alla personalità del condannato.</li>
+                    </ol>
+                    <p>Queste previsioni legislative dimostrano l'intento del legislatore di <strong>bilanciare l'esigenza di completezza informativa per le autorità pubbliche</strong> (che possono sempre accedere a tutte le iscrizioni) <strong>con la necessità di favorire il recupero e il reinserimento sociale</strong> dell'individuo, evitando che un errore passato precluda definitivamente opportunità future.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Impatto del Testo Unico nella Vita Quotidiana e Professionale -->
+            <section id="impatto" class="section-card">
+                <h2 class="section-title">Impatto del Testo Unico nella Vita Quotidiana e Professionale</h2>
+                <h3 class="section-subtitle">Concorsi Pubblici e Impiego: Requisiti di Onorabilità</h3>
+                <p class="section-text-summary">Molti concorsi pubblici e impieghi, specie quelli in settori sensibili, richiedono la presentazione del certificato del casellario giudiziale e/o dei carichi pendenti.</p>
+                <div class="section-focus">
+                    <p>L'importanza del D.P.R. 313/2002 si manifesta in modo lampante nel contesto dei <strong>concorsi pubblici e delle procedure di assunzione nel settore pubblico e, in parte, in quello privato</strong>. La quasi totalità dei bandi di concorso per l'accesso alla Pubblica Amministrazione, in particolare per ruoli che implicano funzioni di servizio pubblico, esercizio di poteri autoritativi, gestione di denaro o contatto con categorie vulnerabili (es. forze dell'ordine, insegnanti, operatori sanitari, magistrati), richiede ai candidati di possedere specifici <strong>requisiti di "moralità e condotta"</strong> o <strong>"onorabilità"</strong>.</p>
+                    <ul>
+                        <li>Un candidato che intende arruolarsi nelle <strong>Forze dell'Ordine</strong> (Carabinieri, Polizia di Stato, Guardia di Finanza) o accedere alla <strong>Magistratura</strong> dovrà presentare certificati del casellario e dei carichi pendenti che attestino una condotta incensurabile. Anche condanne per reati di modesta entità, se non coperte dalla non menzione, potrebbero pregiudicarne l'ammissione.</li>
+                        <li>Per l'assunzione in ruoli che comportano il <strong>contatto diretto e continuativo con minori</strong> (es. insegnanti, operatori di comunità), il <strong>D.Lgs. 39/2014</strong> ha introdotto l'obbligo per il datore di lavoro di richiedere il certificato del casellario giudiziale del dipendente, per verificare l'assenza di condanne per reati contro i minori.</li>
+                    </ul>
+                    <p>Questo dimostra come il casellario non sia solo uno strumento giudiziario, ma abbia un <strong>impatto diretto sulla vita professionale e sulla possibilità di accesso a determinate professioni</strong>, sottolineando la rilevanza di una <strong>"fedina penale" pulita</strong>.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Richiesta di Visti e Cittadinanza -->
+            <section class="section-card">
+                <h2 class="section-title">Richiesta di Visti e Cittadinanza</h2>
+                <h3 class="section-subtitle">Passaporto e Identità: Il Casellario in Ambito Migratorio</h3>
+                <p class="section-text-summary">La richiesta di visti, permessi di soggiorno a lungo termine o cittadinanza è spesso subordinata alla verifica dell'assenza di precedenti penali.</p>
+                <div class="section-focus">
+                    <p>Nell'ambito delle <strong>procedure migratorie e di cittadinanza</strong>, il casellario giudiziale assume un ruolo di primaria importanza, fungendo da strumento di verifica dei <strong>requisiti di "moralità"</strong>, <strong>"buona condotta"</strong> o <strong>"assenza di pericolosità sociale"</strong> del richiedente.</p>
+                    <ul>
+                        <li>Un <strong>visto di lungo soggiorno</strong> (es. per lavoro subordinato, ricongiungimento familiare, studio prolungato).</li>
+                        <li>Il <strong>rilascio o il rinnovo di un permesso di soggiorno</strong> di lungo periodo (es. permesso di soggiorno CE per soggiornanti di lungo periodo).</li>
+                        <li>La concessione della <strong>cittadinanza italiana per residenza o per matrimonio</strong>.</li>
+                    </ul>
+                    <p>Le autorità competenti (Questura, Prefettura, Ministero dell'Interno) eseguono scrupolosi controlli sui precedenti penali del richiedente, sia in Italia che, ove possibile e necessario, nel suo paese d'origine e in altri paesi di precedente residenza. In questo contesto, il <strong>certificato del casellario giudiziale</strong> (italiano e/o estero) e quello dei <strong>carichi pendenti</strong> sono documenti essenziali.</p>
+                    <p>La presenza di <strong>condanne penali definitive</strong> (anche se di lieve entità in alcuni casi, o per reati specifici che denotano pericolosità sociale) o di <strong>gravi carichi pendenti</strong> può rappresentare un <strong>motivo ostativo</strong> alla concessione del visto, del permesso di soggiorno o della cittadinanza. La <strong>ratio</strong> è quella di tutelare la sicurezza pubblica e l'ordine sociale, ammettendo nel territorio nazionale solo individui che si prevede possano integrarsi rispettando le leggi. Ad esempio, una condanna per spaccio di stupefacenti, reati contro la persona o il patrimonio, anche se non gravissima, potrebbe pregiudicare l'esito della domanda di cittadinanza. Il casellario è quindi un <strong>filtro fondamentale</strong> per l'ingresso e la stabilizzazione dei cittadini stranieri nel tessuto sociale italiano.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Adozioni e Affidamenti -->
+            <section class="section-card">
+                <h2 class="section-title">Adozioni e Affidamenti</h2>
+                <h3 class="section-subtitle">Famiglia e Futuro: Il Casellario nelle Procedure di Adozione</h3>
+                <p class="section-text-summary">Nelle procedure di adozione o affidamento, la verifica dei precedenti penali dei richiedenti è un passaggio fondamentale per la tutela dei minori.</p>
+                <div class="section-focus">
+                    <p>Le procedure di <strong>adozione e affidamento di minori</strong> sono tra quelle in cui la verifica dei precedenti giudiziari dei richiedenti assume un carattere di <strong>assoluta preminenza e severità</strong>. L'obiettivo primario di queste procedure è la <strong>massima tutela dell'interesse superiore del minore</strong>, garantendogli un ambiente familiare sano, sicuro e adatto alla sua crescita.</p>
+                    <p>Per questo motivo, la coppia o il singolo che intende adottare un minore (sia essa adozione nazionale o internazionale) o che si candida per un affidamento, è sottoposto a un <strong>rigoroso iter di valutazione</strong> da parte dei servizi sociali e del Tribunale per i Minorenni. Parte integrante di questa valutazione è l'acquisizione dei <strong>certificati del casellario giudiziale e dei carichi pendenti</strong> di entrambi i richiedenti (o del singolo).</p>
+                    <p>La presenza di <strong>qualsiasi tipo di precedente penale</strong> nel casellario o di <strong>gravi carichi pendenti</strong> (soprattutto per reati contro la persona, la famiglia, l'integrità morale, lo spaccio di stupefacenti o il patrimonio, anche se di modesta entità) può costituire un <strong>impedimento quasi insormontabile</strong> all'idoneità all'adozione o all'affidamento. Non opera, in questi contesti, il <strong>principio di non menzione</strong> che vale per i privati: le autorità preposte (Tribunale per i Minorenni, servizi sociali) hanno accesso a tutte le informazioni del casellario. La <strong>ratio</strong> è quella di assicurare che il minore sia affidato a persone la cui condotta passata e presente sia al di sopra di ogni sospetto, garantendo la massima sicurezza e prevenendo qualsiasi rischio per la sua incolumità fisica e psicologica. Il casellario, in questo ambito, è uno <strong>strumento di screening essenziale</strong> per proteggere i più vulnerabili.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Partecipazione a Bandi e Gare d'Appalto -->
+            <section class="section-card">
+                <h2 class="section-title">Partecipazione a Bandi e Gare d'Appalto</h2>
+                <h3 class="section-subtitle">Appalti e Impresa: Il Casellario per la Trasparenza Aziendale</h3>
+                <p class="section-text-summary">Aziende e professionisti che partecipano a bandi pubblici o gare d'appalto devono spesso dimostrare l'assenza di determinate condanne penali a carico dei legali rappresentanti.</p>
+                <div class="section-focus">
+                    <p>Il D.P.R. 313/2002 e, in particolare, l'Anagrafe delle sanzioni amministrative dipendenti da reato, hanno un <strong>impatto significativo sulla partecipazione di aziende e professionisti a bandi pubblici e gare d'appalto</strong>. La normativa in materia di contratti pubblici (es. Codice dei Contratti Pubblici) prevede specifici <strong>requisiti di moralità e assenza di cause di esclusione</strong> per gli operatori economici che intendono aggiudicarsi lavori, servizi o forniture per la Pubblica Amministrazione.</p>
+                    <ol class="list-decimal list-inside pl-4">
+                        <li class="mb-2"><strong>Certificati del casellario giudiziale e dei carichi pendenti dei propri amministratori, direttori tecnici e procuratori:</strong> per dimostrare l'assenza di condanne penali definitive per reati specifici (es. reati contro la pubblica amministrazione, frode, riciclaggio, corruzione) che costituirebbero una <strong>causa di esclusione automatica</strong> dalla gara.</li>
+                        <li class="mb-2"><strong>Visure sull'Anagrafe delle sanzioni amministrative dipendenti da reato:</strong> per attestare che l'ente stesso non sia stato colpito da sanzioni interdittive (es. <strong>divieto di contrattare con la PA</strong>) ai sensi del <strong>D.Lgs. 231/2001</strong>.</li>
+                    </ol>
+                    <p>La <strong>ratio</strong> di queste verifiche è duplice: garantire la <strong>trasparenza e l'integrità nell'affidamento dei contratti pubblici</strong> (evitando che soggetti o enti con precedenti gravi possano beneficiare di fondi pubblici) e promuovere una <strong>sana concorrenza</strong>, escludendo operatori non affidabili. La presenza di determinate iscrizioni, sia nel casellario degli individui chiave sia nell'anagrafe dell'ente, può quindi portare all'<strong>esclusione dalla gara</strong>, con significative ripercussioni economiche e reputazionali per l'azienda. È un <strong>meccanismo cruciale</strong> per prevenire corruzione e illegalità nell'ambito degli appalti.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Licenze e Autorizzazioni -->
+            <section class="section-card">
+                <h2 class="section-title">Licenze e Autorizzazioni</h2>
+                <h3 class="section-subtitle">Autorizzazioni e Abilitazioni: Il Controllo dei Precedenti</h3>
+                <p class="section-text-summary">Molte licenze professionali (es. porto d'armi, licenze per attività commerciali) richiedono la verifica dei precedenti penali.</p>
+                <div class="section-focus">
+                    <p>L'acquisizione di <strong>licenze, autorizzazioni e abilitazioni professionali</strong> in settori specifici è un altro ambito in cui il controllo del casellario giudiziale è una prassi consolidata e spesso legalmente vincolante. La finalità è qui quella di <strong>garantire la sicurezza pubblica, l'affidabilità professionale e la tutela dei consumatori o degli utenti</strong>, assicurando che coloro che ottengono tali permessi posseggano i necessari requisiti di onorabilità e non rappresentino un pericolo.</p>
+                    <ul>
+                        <li><strong>Licenza di porto d'armi:</strong> La normativa in materia di armi e esplosivi (<strong>Art. 43 TULPS</strong>) prevede che il rilascio della licenza di porto d'armi sia subordinato all'assenza di determinate condanne penali che possano mettere in dubbio l'affidabilità del richiedente. Il casellario è quindi imprescindibile per valutare la sussistenza di questo requisito.</li>
+                        <li><strong>Licenze per attività di pubblico esercizio (bar, ristoranti):</strong> Anche per l'apertura o la gestione di locali aperti al pubblico, le leggi comunali o regionali, in recepimento di normative nazionali, prevedono spesso che il titolare o i gestori non abbiano precedenti penali per reati specifici (es. spaccio di droga, sfruttamento della prostituzione, gioco d'azzardo illecito).</li>
+                        <li><strong>Abilitazioni professionali specifiche:</strong> In alcuni settori, come quello della <strong>sicurezza privata</strong>, degli <strong>investigatori privati</strong>, dei <strong>trasportatori di valori</strong> o di determinate categorie di <strong>lavoratori marittimi/aeronautici</strong>, la legge impone rigorosi controlli sui precedenti penali, poiché queste professioni comportano responsabilità significative e l'accesso a beni o informazioni sensibili.</li>
+                        <li><strong>Ruoli fiduciari o di custodia:</strong> Ogni volta che un ruolo implica una forte componente di fiducia o la custodia di beni altrui (es. amministratori di condominio, curatori fallimentari), la verifica del casellario può essere un requisito implicito o esplicito per la nomina.</li>
+                    </ul>
+                    <p>In tutti questi casi, il certificato del casellario giudiziale fornisce alle autorità competenti le informazioni necessarie per una <strong>valutazione oggettiva dell'idoneità</strong> del richiedente, operando come <strong>strumento preventivo</strong> a tutela della collettività.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Criticità e Prospettive Future -->
+            <section id="futuro" class="section-card">
+                <h2 class="section-title">Criticità e Prospettive Future</h2>
+                <h3 class="section-subtitle">Questioni Aperte e Dibattiti: Aree di Miglioramento</h3>
+                <p class="section-text-summary">Nonostante la sua importanza, il Testo Unico presenta alcune criticità e solleva dibattiti.</p>
+                <div class="section-focus">
+                    <p>Sebbene il D.P.R. 313/2002 abbia rappresentato un enorme passo avanti nella razionalizzazione della disciplina del casellario, il suo percorso applicativo ha inevitabilmente sollevato <strong>questioni aperte e alimentato dibattiti</strong> tra giuristi, operatori del diritto e la società civile. Queste criticità rappresentano aree di potenziale miglioramento e sfide per il futuro.</p>
+                    <ol class="list-decimal list-inside pl-4">
+                        <li class="mb-2"><strong>Bilanciamento tra pubblicità dei dati e diritto all'oblio:</strong> Questo è forse il dibattito più acceso. Se da un lato l'esigenza di sicurezza e giustizia richiede la conoscibilità dei precedenti penali, dall'altro il <strong>principio di non menzione</strong> non sempre è ritenuto sufficiente a garantire un effettivo <strong>"diritto all'oblio"</strong> per chi ha saldato il suo debito con la giustizia e si è reinserito. Ci si interroga se la non menzione debba essere estesa a ulteriori fattispecie o se debbano essere previsti meccanismi di deindicizzazione più robusti per vecchie condanne.</li>
+                        <li class="mb-2"><strong>Efficacia delle procedure di rettifica e cancellazione:</strong> Sebbene il diritto sia previsto, la complessità delle procedure e la necessità di un intervento giudiziario per alcune tipologie di cancellazione possono rendere l'iter oneroso per il cittadino, specialmente per errori di modesta entità. Si discute sull'opportunità di snellire tali procedure.</li>
+                        <li class="mb-2"><strong>Armonizzazione con le normative europee:</strong> Nonostante l'<strong>ECRIS</strong>, rimangono sfide nell'armonizzazione completa delle normative sui casellari giudiziali tra i vari Stati membri, data la diversità dei sistemi penali e dei concetti giuridici. Questo può creare complessità nell'interpretazione e nell'utilizzo delle informazioni scambiate.</li>
+                        <li class="mb-2"><strong>Impatto sul mondo del lavoro privato:</strong> Sebbene il D.P.R. limiti l'accesso dei privati al casellario, alcune prassi aziendali (spesso non conformi) o la richiesta indiretta di certificati attraverso l'interessato stesso, alimentano il dibattito sulla legittimità e proporzionalità di tali richieste in assenza di una specifica base normativa o di un reale requisito di onorabilità per la mansione.</li>
+                        <li class="mb-2"><strong>Tecnologia e cybersecurity:</strong> Con l'aumento della digitalizzazione, la questione della sicurezza dei dati e della protezione da attacchi informatici diventa sempre più cruciale per un archivio così sensibile come il casellario.</li>
+                    </ol>
+                    <p>Questi dibattiti stimolano il legislatore e la giurisprudenza a riflettere sull'adeguatezza del Testo Unico di fronte a un contesto sociale e tecnologico in rapida evoluzione.</p>
+                    <div class="chart-container">
+                        <canvas id="dibattitiChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sezione: L'Evoluzione Normativa -->
+            <section class="section-card">
+                <h2 class="section-title">L'Evoluzione Normativa</h2>
+                <h3 class="section-subtitle">Verso Nuovi Orizzonti: Prospettive di Riforma</h3>
+                <p class="section-text-summary">Il diritto è in continua evoluzione. Possibili modifiche al Testo Unico in risposta a nuove esigenze sociali o a sentenze della Corte Costituzionale o della Corte di Giustizia Europea.</p>
+                <div class="section-focus">
+                    <p>Il diritto, per sua natura, non è statico, ma si evolve costantemente per adeguarsi alle mutate esigenze sociali, ai progressi tecnologici e alle decisioni delle giurisprudenze superiori. Anche il D.P.R. 313/2002, pur essendo un testo organico, è soggetto a un processo continuo di revisione e potenziale riforma.</p>
+                    <ul>
+                        <li><strong>Sentenze della Corte Costituzionale:</strong> La Corte Costituzionale può dichiarare l'incostituzionalità di alcune disposizioni del Testo Unico, imponendo al legislatore di intervenire per sanare vizi di legittimità costituzionale. Ad esempio, decisioni relative al <strong>diritto all'oblio</strong> o alla proporzionalità della conservazione dei dati potrebbero influenzare la normativa.</li>
+                        <li><strong>Sentenze della Corte di Giustizia dell'Unione Europea:</strong> Data la crescente dimensione europea del casellario (<strong>ECRIS</strong>) e l'applicazione del <strong>GDPR</strong>, le sentenze della CGUE hanno un impatto diretto sull'interpretazione e sull'applicazione delle norme nazionali, potendo richiedere adeguamenti per garantire la piena conformità al diritto dell'Unione.</li>
+                        <li><strong>Nuove esigenze sociali e tecnologiche:</strong> L'evoluzione della società, l'emergere di nuove forme di criminalità, o i progressi tecnologici (es. <strong>intelligenza artificiale</strong> applicata all'analisi dei dati) possono richiedere l'introduzione di nuove disposizioni o la modifica di quelle esistenti per garantire l'efficacia e la pertinenza del sistema. Ad esempio, si potrebbe discutere di come gestire le informazioni relative a reati commessi attraverso nuove tecnologie.</li>
+                        <li><strong>Iniziative legislative:</strong> Il Parlamento e il Governo possono proporre riforme volte a semplificare le procedure, a estendere il <strong>principio di non menzione</strong> a ulteriori casistiche, o a rafforzare le garanzie per il cittadino. Attualmente, vi sono discussioni sulla possibilità di estendere la non menzione per reati di lieve entità o dopo un certo lasso di tempo dall'espiazione della pena, anche in assenza di riabilitazione formale, per facilitare il reinserimento sociale.</li>
+                        <li><strong>Adeguamenti al GDPR:</strong> Il <strong>Regolamento Generale sulla Protezione dei Dati (GDPR)</strong> ha introdotto un quadro normativo europeo uniforme per la protezione dei dati personali. Sebbene il casellario giudiziale abbia proprie regole specifiche data la natura dei dati, è fondamentale che il D.P.R. 313/2002 sia costantemente verificato e, se necessario, adeguato per garantire la piena compatibilità con i principi di <strong>liceità, minimizzazione dei dati, limitazione della finalità e accountability</strong> imposti dal GDPR.</li>
+                    </ul>
+                    <p>Queste dinamiche rendono lo studio del Testo Unico non un mero esercizio statico, ma un'analisi di un sistema in continua evoluzione, che richiede un aggiornamento costante da parte di tutti gli operatori del diritto.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: L'Impatto della Privacy (GDPR) -->
+            <section class="section-card">
+                <h2 class="section-title">L'Impatto della Privacy (GDPR)</h2>
+                <h3 class="section-subtitle">Protezione dei Dati: Armonizzazione e Sfide</h3>
+                <p class="section-text-summary">Il Regolamento Generale sulla Protezione dei Dati (GDPR) ha introdotto nuovi principi e diritti che intersecano la normativa sul casellario giudiziale.</p>
+                <div class="section-focus">
+                    <p>L'entrata in vigore del <strong>Regolamento (UE) 2016/679, noto come GDPR (General Data Protection Regulation)</strong>, ha profondamente influenzato il panorama normativo in materia di protezione dei dati personali e, di conseguenza, ha avuto un impatto significativo anche sulla disciplina del casellario giudiziale. Sebbene il GDPR preveda specifiche deroghe per il trattamento dei dati relativi a condanne penali e reati (i cosiddetti <strong>"dati giudiziari"</strong>), demandando agli Stati membri la possibilità di disciplinare tale trattamento con norme nazionali che prevedano garanzie adeguate, i suoi principi generali rimangono un riferimento fondamentale.</p>
+                    <p>L'<strong>Art. 10 del GDPR</strong> stabilisce che il trattamento di dati personali relativi a condanne penali e reati (i cosiddetti <strong>"dati giudiziari"</strong>) deve avvenire solo sotto il controllo dell'autorità pubblica o se il trattamento è autorizzato dal diritto dell'Unione o degli Stati membri che preveda garanzie appropriate per i diritti e le libertà degli interessati. Il D.P.R. 313/2002 rientra pienamente in questa ultima categoria, essendo la base giuridica specifica per il trattamento dei dati del casellario.</p>
+                    <ul>
+                        <li><strong>Principi di liceità, correttezza e trasparenza:</strong> Il trattamento dei dati deve essere sempre lecito, corretto e trasparente per l'interessato. Ciò rafforza il <strong>diritto di accesso</strong> e la comprensibilità delle informazioni.</li>
+                        <li><strong>Limitazione della finalità:</strong> I dati devono essere raccolti per finalità determinate, esplicite e legittime, e trattati successivamente in modo non incompatibile con tali finalità. Ciò implica che i dati del casellario non possono essere utilizzati per scopi generici o non previsti dalla legge.</li>
+                        <li><strong>Minimizzazione dei dati:</strong> Devono essere trattati solo i dati strettamente necessari per le finalità perseguite. Il <strong>principio di non menzione</strong> dell'Art. 24 D.P.R. 313/2002 può essere letto anche in ottica di minimizzazione delle informazioni rese pubbliche.</li>
+                        <li><strong>Esattezza e aggiornamento:</strong> I dati devono essere esatti e, se necessario, aggiornati. Il <strong>diritto di rettifica e cancellazione</strong>, già previsto dal D.P.R. 313/2002, trova nel GDPR un ulteriore rafforzamento.</li>
+                        <li><strong>Sicurezza dei dati:</strong> Il GDPR impone rigorose misure di sicurezza tecniche e organizzative per proteggere i dati personali. Questo è cruciale per il sistema informatico del casellario, data la natura sensibile delle informazioni.</li>
+                        <li><strong>Accountability:</strong> Le autorità pubbliche e i responsabili del trattamento devono essere in grado di dimostrare il rispetto del GDPR.</li>
+                    </ul>
+                    <p>In sintesi, il GDPR non ha abrogato il D.P.R. 313/2002, ma ne ha rafforzato i principi garantistici, spingendo verso una maggiore consapevolezza e attenzione nella gestione dei dati giudiziari, con particolare riguardo alla <strong>tutela dei diritti e delle libertà fondamentali degli interessati</strong>.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Casi Pratici ed Esempi -->
+            <section id="casi-pratici" class="section-card">
+                <h2 class="section-title">Casi Pratici ed Esempi</h2>
+                <h3 class="section-subtitle">Caso Pratico 1: Ricerca di Lavoro</h3>
+                <p class="section-text-summary">Analisi di un caso in cui un candidato con un precedente penale (ma con non menzione) si candida per un posto di lavoro.</p>
+                <div class="section-focus">
+                    <p>Consideriamo il caso di Mario Rossi, un giovane laureato che si candida per un posto di lavoro in un'azienda privata. Qualche anno prima, Mario è stato condannato per un reato di lievissima entità, per il quale gli è stata applicata la pena su richiesta delle parti (<strong>patteggiamento</strong>) con una pena detentiva inferiore ai due anni, e il giudice ha concesso il beneficio della <strong>non menzione nel certificato giudiziale</strong>.</p>
+                    <p><strong>Scenario:</strong> L'azienda, pur essendo privata, richiede ai candidati di presentare il proprio certificato generale del casellario giudiziale.</p>
+                    <ol class="list-decimal list-inside pl-4">
+                        <li class="mb-2"><strong>Iscrizione nel casellario:</strong> La condanna di Mario Rossi è regolarmente <strong>iscritta negli archivi centrali</strong> del casellario giudiziale. Questa informazione è visibile all'Autorità Giudiziaria per le proprie finalità istituzionali (es. valutazione di una eventuale recidiva in futuro).</li>
+                        <li class="mb-2"><strong>Menzione nel certificato per il privato:</strong> Tuttavia, in virtù del <strong>principio di non menzione</strong> (<strong>Art. 24, comma 1, lett. a) D.P.R. 313/2002</strong>), quando Mario Rossi richiederà il proprio certificato generale del casellario giudiziale, la condanna per patteggiamento <strong>non risulterà menzionata</strong> nel documento. Il certificato apparirà <strong>"pulito"</strong> in relazione a quel precedente.</li>
+                        <li class="mb-2"><strong>Impatto sulla domanda di lavoro:</strong> Di conseguenza, quando Mario presenterà il certificato all'azienda, il documento non riporterà la condanna. Questo gli consentirà di soddisfare il requisito di <strong>"incensuratezza"</strong> richiesto, senza che l'azienda venga a conoscenza di un precedente che, per la sua natura e per i benefici ottenuti, la legge non intende rendere pubblico per fini di reinserimento.</li>
+                    </ol>
+                    <p>Questo caso pratico dimostra l'efficacia del <strong>principio di non menzione</strong> nel favorire il reinserimento sociale e professionale, evitando che un errore passato, già sanzionato e superato, continui a pregiudicare indebitamente le opportunità future dell'individuo. È un esempio concreto di come il D.P.R. 313/2002 bilanci l'esigenza di completezza informativa con la tutela dei diritti fondamentali della persona.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Caso Pratico 2: Riabilitazione -->
+            <section class="section-card">
+                <h2 class="section-title">Caso Pratico 2: Riabilitazione</h2>
+                <h3 class="section-subtitle">Percorso di Reinserimento: Ottenere la Riabilitazione</h3>
+                <p class="section-text-summary">Esempio di un soggetto che, dopo aver scontato la pena e condotto una buona condotta, richiede la riabilitazione.</p>
+                <div class="section-focus">
+                    <p>Consideriamo il caso di un individuo, chiamiamolo Giovanni Bianchi, che in passato è stato condannato per un reato di furto aggravato, scontando interamente la pena detentiva e pagando la multa. Dopo aver espiazione la pena, Giovanni ha cambiato vita, ha trovato un lavoro stabile, ha riallacciato i legami familiari e ha condotto una condotta irreprensibile per diversi anni. Ora desidera partecipare a un concorso pubblico o accedere a una professione che richiede l'assoluta assenza di precedenti penali.</p>
+                    <p><strong>Percorso di Giovanni per la riabilitazione:</strong>
+                    <ol class="list-decimal list-inside pl-4">
+                        <li class="mb-2"><strong>Requisiti:</strong> Dopo il decorso di almeno <strong>tre anni</strong> (o più, a seconda della recidiva) dal giorno in cui la pena è stata eseguita o estinta, e avendo dimostrato una costante e effettiva <strong>buona condotta</strong> (attestata da testimonianze, documenti, assenza di nuove denunce), Giovanni presenta domanda di riabilitazione al <strong>Tribunale di Sorveglianza</strong> competente.</li>
+                        <li class="mb-2"><strong>Valutazione del Tribunale:</strong> Il Tribunale di Sorveglianza valuta la domanda, acquisendo informazioni dalla Procura della Repubblica, dalle forze dell'ordine e, se necessario, dai servizi sociali, per accertare che i requisiti di buona condotta siano effettivamente soddisfatti e che Giovanni abbia adempiuto le obbligazioni civili derivanti dal reato (es. risarcimento del danno alla vittima).</li>
+                        <li class="mb-2"><strong>Concessione della riabilitazione:</strong> Se il Tribunale concede la riabilitazione, emetterà un provvedimento in tal senso.</li>
+                        <li class="mb-2"><strong>Effetti sul casellario:</strong> Ai sensi dell'<strong>Art. 178 c.p.</strong> e dell'<strong>Art. 24, comma 1, lett. e), del D.P.R. 313/2002</strong>, la riabilitazione estingue gli effetti penali della condanna. Questo significa che, nel momento in cui Giovanni richiederà il suo certificato generale del casellario giudiziale, la condanna per furto aggravato <strong>non sarà più menzionata in alcun certificato</strong> che viene rilasciato al privato. La condanna non sarà <strong>"cancellata"</strong> dal casellario (rimarrà visibile all'Autorità Giudiziaria per fini interni), ma gli effetti pregiudizievoli esterni saranno rimossi.</li>
+                    </ol>
+                    <p>Grazie alla riabilitazione, Giovanni potrà ora presentare un certificato <strong>"pulito"</strong> e non sarà più discriminato per quel precedente, facilitando il suo pieno reinserimento sociale e professionale. Questo caso evidenzia il valore di un istituto che, pur mantenendo traccia per le esigenze di giustizia, offre una concreta <strong>possibilità di "seconda chance"</strong>.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Caso Pratico 3: Società e Sanzioni Amministrative -->
+            <section class="section-card">
+                <h2 class="section-title">Caso Pratico 3: Società e Sanzioni Amministrative</h2>
+                <h3 class="section-subtitle">L'Impatto sul Business: D.Lgs. 231/2001 e Anagrafe</h3>
+                <p class="section-text-summary">Un'azienda viene sanzionata amministrativamente ai sensi del D.Lgs. 231/2001.</p>
+                <div class="section-focus">
+                    <p>Immaginiamo il caso della <strong>"Gamma S.p.A."</strong>, una società di medie dimensioni operante nel settore delle costruzioni. Nel corso di un appalto pubblico, un dirigente della Gamma S.p.A. commette un reato di corruzione per ottenere un vantaggio per l'azienda. L'Autorità Giudiziaria avvia un procedimento penale non solo contro il dirigente (persona fisica), ma anche contro la Gamma S.p.A. per la <strong>responsabilità amministrativa dell'ente</strong> ai sensi del <strong>D.Lgs. 231/2001</strong>. A seguito di un processo, la società viene condannata con sentenza definitiva al pagamento di una pesante <strong>sanzione pecuniaria</strong> e all'<strong>interdizione dal contrarre con la Pubblica Amministrazione</strong> per un periodo di un anno.</p>
+                    <ol class="list-decimal list-inside pl-4">
+                        <li class="mb-2"><strong>Iscrizione nell'Anagrafe:</strong> La sentenza definitiva di condanna della Gamma S.p.A. verrà <strong>immediatamente iscritta nell'Anagrafe delle sanzioni amministrative dipendenti da reato</strong>, come previsto dagli <strong>Articoli 30 e 31 del D.P.R. 313/2002</strong>. Verrà registrata la natura della sanzione (pecuniaria, interdittiva), la durata dell'interdizione e il reato da cui deriva.</li>
+                        <li class="mb-2"><strong>Conseguenze per l'azienda:</strong>
+                            <ul>
+                                <li><strong>Reputazione:</strong> L'iscrizione nell'Anagrafe rende pubblica la responsabilità dell'azienda per un reato grave come la corruzione, con un notevole impatto negativo sulla sua reputazione nel settore e nei confronti di <strong>stakeholder</strong> e clienti.</li>
+                                <li><strong>Partecipazione a gare d'appalto:</strong> Per tutta la durata dell'interdizione (e talvolta anche oltre, se le stazioni appaltanti lo prevedono nei bandi per cause di esclusione), la Gamma S.p.A. sarà <strong>esclusa dalla partecipazione a tutte le gare d'appalto pubbliche</strong>. Questo è un danno economico significativo, soprattutto per un'azienda che opera nel settore delle costruzioni.</li>
+                                <li><strong>Accesso a finanziamenti:</strong> Banche e altri istituti finanziari potrebbero considerare l'iscrizione nell'Anagrafe come un indicatore di rischio, rendendo più difficile l'accesso al credito.</li>
+                            </ul>
+                        </li>
+                    </ol>
+                    <p>Questo caso sottolinea l'importanza dell'Anagrafe delle sanzioni amministrative come <strong>strumento di trasparenza e deterrenza</strong> nel mondo aziendale, spingendo le imprese ad adottare modelli organizzativi efficaci per prevenire la commissione di reati e promuovere una <strong>cultura della legalità</strong>.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Riferimenti Normativi e Bibliografici -->
+            <section class="section-card">
+                <h2 class="section-title">Riferimenti Normativi e Bibliografici</h2>
+                <h3 class="section-subtitle">Per Approfondire: Fonti Utili per lo Studio</h3>
+                <p class="section-text-summary">Elenco dei principali riferimenti normativi (D.P.R. 313/2002, Codice Penale, Codice di Procedura Penale, GDPR) e suggerimenti bibliografici per approfondire la materia.</p>
+                <div class="section-focus">
+                    <p>Per coloro che desiderano approfondire ulteriormente le tematiche affrontate e acquisire una conoscenza ancora più dettagliata, è fondamentale consultare le <strong>fonti primarie e secondarie</strong> del diritto. Questa slide fornisce un elenco essenziale di riferimenti normativi e suggerimenti bibliografici.</p>
+                    <ul>
+                        <li><strong>D.P.R. 14 novembre 2002, n. 313:</strong> <strong>"Testo unico delle disposizioni in materia di casellario giudiziale, di casellario giudiziale europeo, di anagrafe delle sanzioni amministrative dipendenti da reato e dei relativi carichi pendenti."</strong> È il testo centrale del nostro corso e la fonte primaria per ogni approfondimento.</li>
+                        <li><strong>Codice Penale (Regio Decreto 19 ottobre 1930, n. 1398):</strong> In particolare, gli articoli che disciplinano la <strong>sospensione condizionale della pena</strong> (<strong>Art. 163 c.p.</strong> e ss.), la <strong>riabilitazione</strong> (<strong>Art. 178 c.p.</strong> e ss.), e le <strong>cause di estinzione del reato</strong> (<strong>Art. 150 c.p.</strong> e ss.).</li>
+                        <li><strong>Codice di Procedura Penale (D.P.R. 22 settembre 1988, n. 447):</strong> Gli articoli relativi all'<strong>applicazione della pena su richiesta delle parti</strong> (<strong>patteggiamento, Art. 444 c.p.p.</strong> e ss.).</li>
+                        <li><strong>Decreto Legislativo 8 giugno 2001, n. 231:</strong> <strong>"Disciplina della responsabilità amministrativa delle persone giuridiche, delle società e delle associazioni anche prive di personalità giuridica."</strong> Fondamentale per comprendere l'Anagrafe delle sanzioni amministrative.</li>
+                        <li><strong>Regolamento (UE) 2016/679 (GDPR):</strong> Il <strong>Regolamento Generale sulla Protezione dei Dati</strong>, in particolare l'<strong>Art. 10</strong> sui dati relativi a condanne penali e reati, e i principi generali sulla protezione dei dati.</li>
+                    </ul>
+                    <p><strong>Suggerimenti Bibliografici (per approfondimenti giuridici):</strong>
+                    <ul>
+                        <li><strong>Manuali di Diritto Processuale Penale:</strong> Sezioni dedicate al casellario giudiziale e agli archivi giudiziari. Autori come G. Conso, V. Grevi, P. Tonini, A. Giarda, G. Spangher.</li>
+                        <li><strong>Commentari al D.P.R. 313/2002:</strong> Esistono opere specifiche che analizzano articolo per articolo il Testo Unico, fornendo interpretazioni dottrinali e giurisprudenziali.</li>
+                        <li><strong>Articoli e saggi specifici:</strong> Pubblicazioni su riviste giuridiche specializzate (es. Cassazione Penale, Rivista Italiana di Diritto e Procedura Penale) che affrontano temi specifici relativi al casellario, alla non menzione, al GDPR e alle sue implicazioni.</li>
+                    </ul>
+                    <p>La consultazione di queste fonti consentirà di affinare la comprensione della materia e di rimanere aggiornati sugli sviluppi normativi e giurisprudenziali.</p>
+                </div>
+            </section>
+
+            <!-- Sezione: Quiz di Verifica -->
+            <section id="quiz" class="section-card">
+                <h2 class="section-title">Quiz di Verifica</h2>
+                <h3 class="section-subtitle">Metti alla prova le tue conoscenze sul D.P.R. 313/2002</h3>
+                <p class="section-text-summary">Questo quiz ti aiuterà a consolidare i concetti chiave appresi durante la presentazione.</p>
+
+                <div id="quiz-start-container" class="text-center">
+                    <button id="start-quiz-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition duration-300 ease-in-out">
+                        Inizia il Quiz
+                    </button>
+                </div>
+
+                <div id="quiz-container" class="hidden-element mt-6">
+                    <div id="questions-container">
+                        <!-- Questions will be rendered here by JavaScript, one at a time -->
+                    </div>
+
+                    <div id="quiz-navigation" class="quiz-navigation-buttons">
+                        <button id="prev-question-btn" class="quiz-control-button bg-gray-400 hover:bg-gray-500 text-white" disabled>Precedente</button>
+                        <button id="restart-quiz-btn-nav" class="quiz-control-button bg-purple-600 hover:bg-purple-700 text-white">Ricomincia Quiz</button>
+                        <button id="end-quiz-btn" class="quiz-control-button bg-red-600 hover:bg-red-700 text-white">Termina Quiz</button>
+                        <button id="next-question-btn" class="quiz-control-button bg-indigo-600 hover:bg-indigo-700 text-white">Successiva</button>
+                    </div>
+
+                    <div id="quiz-controls-post-quiz" class="mt-8 flex flex-col sm:flex-row justify-center gap-4 hidden-element">
+                        <button id="review-quiz-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition duration-300 ease-in-out">
+                            Rivedi le Risposte
+                        </button>
+                        <button id="restart-quiz-btn-post" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition duration-300 ease-in-out">
+                            Ricomincia il Quiz
+                        </button>
+                    </div>
+
+                    <div id="quiz-results" class="mt-8 p-4 quiz-results-card hidden-element">
+                        <h4 class="text-xl font-semibold mb-2">Risultato del Quiz:</h4>
+                        <p id="score-display" class="text-2xl font-bold"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sezione: Conclusioni -->
+            <section id="conclusioni" class="section-card">
+                <h2 class="section-title">Conclusioni</h2>
+                <h3 class="section-subtitle">Bilancio Finale: Il Valore del Testo Unico</h3>
+                <p class="section-text-summary">Riepilogo dei punti chiave trattati e rinforzo dell'importanza del D.P.R. 313/2002 per il corretto funzionamento della giustizia e la tutela dei diritti individuali.</p>
+                <div class="section-focus">
+                    <p>Giungiamo al termine di questo percorso di approfondimento sul D.P.R. 14 novembre 2002, n. 313. Abbiamo analizzato la sua struttura, le sue finalità e le sue implicazioni, cercando di coglierne l'essenza non solo dal punto di vista normativo, ma anche nel suo impatto pratico sulla vita dei cittadini e sul funzionamento dell'apparato giudiziario.</p>
+                    <ul>
+                        <li>Il Testo Unico ha rappresentato una <strong>fondamentale opera di riordino e razionalizzazione</strong> di una materia complessa e frammentata, garantendo maggiore chiarezza e <strong>certezza del diritto</strong>.</li>
+                        <li>Il <strong>Casellario Giudiziale</strong> è un archivio essenziale per la conoscenza dei provvedimenti definitivi penali, civili e amministrativi, con un ruolo cruciale per la giustizia e le pubbliche amministrazioni.</li>
+                        <li>Il <strong>principio di non menzione</strong> è una garanzia cardine per il privato, che bilancia l'esigenza di trasparenza con il <strong>diritto al reinserimento sociale</strong>, evitando la stigmatizzazione permanente.</li>
+                        <li>Il <strong>Casellario Giudiziale Europeo (ECRIS)</strong> è uno strumento indispensabile per la <strong>cooperazione giudiziaria transnazionale</strong>, rafforzando la lotta alla criminalità oltre i confini.</li>
+                        <li>L'<strong>Anagrafe delle Sanzioni Amministrative</strong> ha introdotto un presidio di trasparenza sulle responsabilità degli enti derivanti da reato, con un impatto significativo sul mondo imprenditoriale.</li>
+                        <li>I <strong>Carichi Pendenti</strong> forniscono una visione delle procedure in corso, complementare al casellario e utile per determinate valutazioni di idoneità.</li>
+                        <li>I <strong>diritti di accesso, rettifica e cancellazione</strong>, insieme all'istituto della <strong>riabilitazione</strong>, sono strumenti vitali per la tutela del cittadino e la corretta gestione dei dati.</li>
+                    </ul>
+                    <p>Il D.P.R. 313/2002, in conclusione, non è un mero elenco di norme burocratiche, ma un <strong>complesso sistema giuridico e tecnologico</strong> che si pone in un delicato equilibrio tra diverse esigenze: l'efficienza dell'amministrazione della giustizia, la prevenzione della criminalità, la trasparenza delle informazioni pubbliche e, soprattutto, la <strong>tutela dei diritti fondamentali della persona</strong>, in primis il <strong>diritto alla riservatezza</strong> e alla possibilità di un effettivo reinserimento nella società. La sua conoscenza approfondita è un <strong>valore aggiunto</strong> per chiunque operi nel mondo giuridico o amministrativo, ma anche per il cittadino che desidera essere pienamente consapevole dei propri diritti e della propria posizione nel contesto della giustizia. È uno strumento che, pur perfettibile, contribuisce in modo significativo alla <strong>civiltà giuridica</strong> del nostro Paese.</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-indigo-800 text-white p-6 mt-8 rounded-t-lg">
+        <div class="container mx-auto text-center text-sm">
+            <p>&copy; 2025 Il Testo Unico del Casellario Giudiziale. Tutti i diritti riservati.</p>
+            <p>Realizzato per scopi didattici.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Chart.js data and configuration
+        document.addEventListener('DOMContentLoaded', function() {
+            // Chart 1: Tipologie di Iscrizioni (Pie Chart)
+            const ctx1 = document.getElementById('tipologieIscrizioniChart');
+            if (ctx1) {
+                new Chart(ctx1, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Provvedimenti Penali', 'Provvedimenti Civili', 'Sanzioni Amministrative (Fallimenti, etc.)'],
+                        datasets: [{
+                            data: [60, 25, 15], // Dummy data
+                            backgroundColor: [
+                                'rgba(63, 81, 181, 0.8)', // Indigo
+                                'rgba(255, 159, 64, 0.8)', // Orange
+                                'rgba(75, 192, 192, 0.8)' // Teal
+                            ],
+                            borderColor: [
+                                'rgba(63, 81, 181, 1)',
+                                'rgba(255, 159, 64, 1)',
+                                'rgba(75, 192, 192, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    font: {
+                                        size: 14
+                                    }
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Distribuzione delle Tipologie di Iscrizioni nel Casellario (Dati Fittizi)',
+                                font: {
+                                    size: 18,
+                                    weight: 'bold'
+                                },
+                                color: '#374151'
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 2: Certificati Richiesti (Bar Chart)
+            const ctx2 = document.getElementById('certificatiRichiestiChart');
+            if (ctx2) {
+                new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Certificato Generale', 'Certificato Penale', 'Certificato Civile', 'Certificato Carichi Pendenti'],
+                        datasets: [{
+                            label: 'Numero di Richieste (Dati Fittizi)',
+                            data: [500, 300, 150, 250], // Dummy data
+                            backgroundColor: [
+                                'rgba(103, 58, 183, 0.8)', // Deep Purple
+                                'rgba(3, 169, 244, 0.8)',  // Light Blue
+                                'rgba(255, 87, 34, 0.8)',  // Deep Orange
+                                'rgba(139, 195, 74, 0.8)'  // Light Green
+                            ],
+                            borderColor: [
+                                'rgba(103, 58, 183, 1)',
+                                'rgba(3, 169, 244, 1)',
+                                'rgba(255, 87, 34, 1)',
+                                'rgba(139, 195, 74, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false,
+                            },
+                            title: {
+                                display: true,
+                                text: 'Frequenza di Richiesta dei Certificati (Dati Fittizi)',
+                                font: {
+                                    size: 18,
+                                    weight: 'bold'
+                                },
+                                color: '#374151'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 3: Confronto Casellario vs Anagrafe (Bar Chart)
+            const ctx3 = document.getElementById('confrontoCasellarioAnagrafeChart');
+            if (ctx3) {
+                new Chart(ctx3, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Soggetti Interessati', 'Natura Provvedimenti', 'Finalità Primarie'],
+                        datasets: [
+                            {
+                                label: 'Casellario Giudiziale',
+                                data: [100, 80, 90], // Dummy data
+                                backgroundColor: 'rgba(26, 35, 126, 0.8)', // Darker Indigo
+                                borderColor: 'rgba(26, 35, 126, 1)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Anagrafe Sanzioni Amministrative',
+                                data: [70, 95, 85], // Dummy data
+                                backgroundColor: 'rgba(251, 191, 36, 0.8)', // Amber
+                                borderColor: 'rgba(251, 191, 36, 1)',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    font: {
+                                        size: 14
+                                    }
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Confronto Casellario vs. Anagrafe (Dati Fittizi)',
+                                font: {
+                                    size: 18,
+                                    weight: 'bold'
+                                },
+                                color: '#374151'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 4: Dibattiti e Criticità (Radar Chart)
+            const ctx4 = document.getElementById('dibattitiChart');
+            if (ctx4) {
+                new Chart(ctx4, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Diritto all\'Oblio', 'Efficacia Rettifica/Cancellazione', 'Armonizzazione UE', 'Impatto Lavoro Privato', 'Cybersecurity'],
+                        datasets: [{
+                            label: 'Livello di Criticità (Dati Fittizi)',
+                            data: [4, 3, 5, 3, 4], // Dummy data (1-5 scale)
+                            backgroundColor: 'rgba(244, 67, 54, 0.4)', // Red
+                            borderColor: 'rgba(244, 67, 54, 1)',
+                            pointBackgroundColor: 'rgba(244, 67, 54, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(244, 67, 54, 1)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    font: {
+                                        size: 14
+                                    }
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Aree di Dibattito e Criticità (Dati Fittizi)',
+                                font: {
+                                    size: 18,
+                                    weight: 'bold'
+                                },
+                                color: '#374151'
+                            }
+                        },
+                        scales: {
+                            r: {
+                                angleLines: {
+                                    display: false
+                                },
+                                suggestedMin: 0,
+                                suggestedMax: 5,
+                                ticks: {
+                                    display: false // Hide numerical labels on the axis
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+
+        // Quiz Logic
+        const quizData = [
+            {
+                question: "Qual è lo scopo principale del D.P.R. 313/2002?",
+                options: [
+                    "Regolamentare il commercio internazionale.",
+                    "Razionalizzare e coordinare le disposizioni sul casellario giudiziale.",
+                    "Definire le norme sulla privacy per i social media.",
+                    "Istituire nuove forme di reato."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Cosa si intende per <strong>'principio di non menzione'</strong> nel contesto del casellario giudiziale?",
+                options: [
+                    "Il divieto di menzionare i nomi dei giudici nei certificati.",
+                    "La possibilità di non riportare determinate condanne nei certificati rilasciati al privato cittadino.",
+                    "L'obbligo di menzionare tutti i precedenti penali senza eccezioni.",
+                    "La non menzione dei reati commessi all'estero."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Quale articolo della Costituzione Italiana è correlato al <strong>principio di uguaglianza</strong> in relazione al D.P.R. 313/2002?",
+                options: [
+                    "Art. 1",
+                    "Art. 3",
+                    "Art. 21",
+                    "Art. 54"
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Chi gestisce gli Uffici del Casellario Giudiziale a livello nazionale?",
+                options: [
+                    "Il Ministero dell'Interno.",
+                    "Gli Uffici del Casellario presso le Procure della Repubblica.",
+                    "Le singole Questure.",
+                    "Il Consiglio Superiore della Magistratura."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Qual è la funzione principale del casellario giudiziale?",
+                options: [
+                    "Raccogliere dati statistici sulla popolazione.",
+                    "Fornire un quadro completo dei provvedimenti giudiziari definitivi.",
+                    "Registrare le nascite e i decessi.",
+                    "Gestire le licenze di guida."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Quali tipi di provvedimenti vengono registrati nel casellario giudiziale?",
+                options: [
+                    "Solo condanne penali.",
+                    "Provvedimenti penali, civili e amministrativi definitivi.",
+                    "Solo provvedimenti civili.",
+                    "Solo sanzioni amministrative."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Cosa attesta il <strong>Certificato Generale</strong> del casellario giudiziale?",
+                options: [
+                    "Solo i carichi pendenti.",
+                    "Tutti i provvedimenti definitivi in materia penale, civile e amministrativa.",
+                    "Solo le sentenze di fallimento.",
+                    "Solo le condanne per reati gravi."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Quando una sentenza di <strong>patteggiamento</strong> non viene menzionata nel certificato per il privato?",
+                options: [
+                    "Mai, è sempre menzionata.",
+                    "Quando la pena detentiva non supera i due anni e non si tratta di particolari reati.",
+                    "Solo se il reato è estinto per amnistia.",
+                    "Se il giudice lo decide arbitrariamente."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Chi può richiedere un certificato del casellario giudiziale?",
+                options: [
+                    "Chiunque senza restrizioni.",
+                    "Solo l'interessato, il suo difensore o autorità pubbliche specifiche.",
+                    "Solo le aziende per assunzioni.",
+                    "Solo i giornalisti per inchieste."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Cos'è l'ECRIS?",
+                options: [
+                    "Un'organizzazione non governativa europea.",
+                    "Il sistema europeo di informazione sui casellari giudiziali.",
+                    "Un programma di scambio culturale.",
+                    "Un trattato commerciale internazionale."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Qual è la finalità principale dello scambio di informazioni tramite ECRIS?",
+                options: [
+                    "Promuovere il turismo tra gli Stati membri.",
+                    "Identificare i recidivi e rafforzare la cooperazione giudiziaria.",
+                    "Armonizzare le leggi fiscali europee.",
+                    "Facilitare il commercio di beni e servizi."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Cosa ha comportato l'istituzione dell'Anagrafe delle sanzioni amministrative dipendenti da reato?",
+                options: [
+                    "La creazione di un nuovo tipo di reato.",
+                    "Un archivio specifico per le sanzioni amministrative a carico degli enti.",
+                    "La fusione di tutti i registri penali.",
+                    "La privatizzazione del casellario giudiziale."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "A quali soggetti si applicano principalmente le sanzioni registrate nell'Anagrafe delle sanzioni amministrative dipendenti da reato?",
+                options: [
+                    "Solo alle persone fisiche.",
+                    "Alle persone giuridiche, enti e associazioni.",
+                    "Solo ai minorenni.",
+                    "Solo ai funzionari pubblici."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Qual è la differenza fondamentale tra casellario giudiziale e certificato dei carichi pendenti?",
+                options: [
+                    "Non c'è differenza, sono la stessa cosa.",
+                    "Il casellario registra provvedimenti definitivi, i carichi pendenti procedimenti in corso.",
+                    "Il casellario è solo per reati gravi, i carichi pendenti per reati minori.",
+                    "Il casellario è gestito a livello regionale, i carichi pendenti a livello nazionale."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Cosa attesta il certificato dei carichi pendenti?",
+                options: [
+                    "L'assenza di qualsiasi precedente penale.",
+                    "L'esistenza di procedimenti penali in corso non ancora definitivi.",
+                    "Le condanne già scontate.",
+                    "Le sentenze di assoluzione."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Qual è l'obiettivo del <strong>Sistema Informatico del Casellario (SIC)</strong>?",
+                options: [
+                    "Creare un database di tutti i cittadini.",
+                    "Garantire accuratezza, velocità ed efficienza nella gestione dei dati del casellario.",
+                    "Sostituire completamente i tribunali.",
+                    "Gestire solo le informazioni sui reati finanziari."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Quale diritto consente al cittadino di chiedere la correzione di dati errati nel casellario?",
+                options: [
+                    "Diritto di oblio.",
+                    "Diritto di rettifica.",
+                    "Diritto di voto.",
+                    "Diritto di critica."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Cosa comporta la <strong>riabilitazione</strong> per una condanna penale?",
+                options: [
+                    "L'annullamento della condanna.",
+                    "L'estinzione degli effetti penali della condanna e la non menzione nei certificati per il privato.",
+                    "L'obbligo di scontare una nuova pena.",
+                    "La registrazione di un nuovo reato."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Dopo quanti anni dalla pena eseguita o estinta si può richiedere la riabilitazione (termine ordinario)?",
+                options: [
+                    "Un anno.",
+                    "Tre anni.",
+                    "Dieci anni.",
+                    "Cinque anni."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "In quali contesti è fondamentale presentare il certificato del casellario giudiziale e/o dei carichi pendenti?",
+                options: [
+                    "Solo per l'acquisto di beni di lusso.",
+                    "In concorsi pubblici, per richieste di visti, adozioni, gare d'appalto.",
+                    "Solo per l'iscrizione a corsi universitari.",
+                    "Per ottenere sconti nei negozi."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Il <strong>D.Lgs. 39/2014</strong> ha introdotto l'obbligo di richiedere il casellario per quali ruoli specifici?",
+                options: [
+                    "Dirigenti d'azienda.",
+                    "Ruoli che comportano il contatto diretto e continuativo con minori.",
+                    "Lavoratori agricoli.",
+                    "Addetti alle pulizie."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "La presenza di condanne penali definitive può essere un motivo ostativo per la concessione della cittadinanza italiana?",
+                options: [
+                    "Mai, non influisce.",
+                    "Sì, può rappresentare un motivo ostativo.",
+                    "Solo se le condanne sono state emesse all'estero.",
+                    "Dipende dal colore degli occhi del richiedente."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Nelle procedure di adozione, la verifica dei precedenti penali è finalizzata a:",
+                options: [
+                    "Stabilire il reddito dei richiedenti.",
+                    "Garantire la massima tutela dell'interesse superiore del minore.",
+                    "Verificare la nazionalità dei richiedenti.",
+                    "Controllare la fedina penale dei parenti lontani."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Le sanzioni amministrative previste dal <strong>D.Lgs. 231/2001</strong> sono applicate a:",
+                options: [
+                    "Solo ai dipendenti.",
+                    "Alle persone giuridiche, enti e associazioni.",
+                    "Solo ai liberi professionisti.",
+                    "Solo ai consumatori."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Cosa può comportare per un'azienda l'iscrizione nell'Anagrafe delle sanzioni amministrative dipendenti da reato?",
+                options: [
+                    "Un bonus fiscale.",
+                    "L'esclusione dalla partecipazione a gare d'appalto pubbliche.",
+                    "Un premio per la trasparenza.",
+                    "La possibilità di contrarre più facilmente con la PA."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Quale normativa europea ha rafforzato i principi garantistici sulla protezione dei dati personali, influenzando anche il casellario giudiziale?",
+                options: [
+                    "Trattato di Lisbona.",
+                    "Regolamento (UE) 2016/679 (GDPR).",
+                    "Direttiva Habitat.",
+                    "Accordo di Schengen."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Il <strong>diritto di cancellazione</strong> dei dati nel casellario opera quando:",
+                options: [
+                    "Il cittadino lo richiede per qualsiasi motivo.",
+                    "L'iscrizione è avvenuta illegittimamente o senza titolo.",
+                    "Sono passati 50 anni dalla condanna.",
+                    "Il giudice decide di sua iniziativa."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Qual è la <strong>ratio</strong> del <strong>principio di non menzione</strong>?",
+                options: [
+                    "Nascondere informazioni alle autorità.",
+                    "Favorire il reinserimento sociale e professionale dell'individuo.",
+                    "Semplificare la burocrazia.",
+                    "Aumentare la complessità del sistema."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Il casellario giudiziale si occupa di provvedimenti <strong>definitivi</strong>. Cosa significa?",
+                options: [
+                    "Che possono essere modificati in qualsiasi momento.",
+                    "Che sono stati esauriti tutti i gradi di giudizio o sono scaduti i termini per l'impugnazione.",
+                    "Che riguardano solo reati definiti come gravi.",
+                    "Che sono stati emessi da giudici definitivi."
+                ],
+                correctAnswerIndex: 1
+            },
+            {
+                question: "Quale delle seguenti non è una finalità di ECRIS?",
+                options: [
+                    "Identificazione dei recidivi.",
+                    "Prevenzione di reati.",
+                    "Organizzazione di eventi culturali europei.",
+                    "Agevolazione delle procedure giudiziarie."
+                ],
+                correctAnswerIndex: 2
+            }
+        ];
+
+        let userAnswers = Array(quizData.length).fill(null);
+        let score = 0;
+        let quizActive = false;
+        let quizReviewed = false;
+        let currentQuestionIndex = 0; // New variable to track the current question
+
+        const quizStartContainer = document.getElementById('quiz-start-container');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const quizContainer = document.getElementById('quiz-container');
+        const questionsContainer = document.getElementById('questions-container');
+        const quizNavigation = document.getElementById('quiz-navigation'); // Contains prev, restart-nav, end-quiz, next
+        const prevQuestionBtn = document.getElementById('prev-question-btn');
+        const nextQuestionBtn = document.getElementById('next-question-btn');
+        const restartQuizNavBtn = document.getElementById('restart-quiz-btn-nav'); // Restart button in navigation
+        const endQuizBtn = document.getElementById('end-quiz-btn'); // New button to end quiz early/submit
+
+        const quizControlsPostQuiz = document.getElementById('quiz-controls-post-quiz'); // Contains review and restart-post
+        const reviewQuizBtn = document.getElementById('review-quiz-btn');
+        const restartQuizPostBtn = document.getElementById('restart-quiz-btn-post'); // Restart button after quiz ends
+
+        const quizResults = document.getElementById('quiz-results');
+        const scoreDisplay = document.getElementById('score-display');
+
+        // Sidebar elements
+        const sidebarNav = document.getElementById('sidebar-nav');
+        const mainContentWrapper = document.getElementById('main-content-wrapper');
+        const sidebarToggleBtn = document.getElementById('sidebar-toggle');
+        const toggleIcon = document.getElementById('toggle-icon');
+        const toggleText = document.getElementById('toggle-text');
+
+
+        startQuizBtn.addEventListener('click', startQuiz);
+        endQuizBtn.addEventListener('click', endQuiz); // Now this button handles ending the quiz
+        reviewQuizBtn.addEventListener('click', reviewAnswers);
+        restartQuizNavBtn.addEventListener('click', restartQuiz); // Restart from navigation
+        restartQuizPostBtn.addEventListener('click', restartQuiz); // Restart from post-quiz controls
+        prevQuestionBtn.addEventListener('click', () => navigateQuiz(-1));
+        nextQuestionBtn.addEventListener('click', () => navigateQuiz(1));
+        sidebarToggleBtn.addEventListener('click', toggleSidebar);
+
+        function toggleSidebar() {
+            sidebarNav.classList.toggle('collapsed');
+            mainContentWrapper.classList.toggle('expanded');
+
+            if (sidebarNav.classList.contains('collapsed')) {
+                toggleIcon.textContent = '☰'; // Hamburger icon
+                if (toggleText) toggleText.textContent = 'Mostra Indice';
+            } else {
+                toggleIcon.textContent = '✖'; // Close icon
+                if (toggleText) toggleText.textContent = 'Nascondi Indice';
+            }
+        }
+
+        function startQuiz() {
+            userAnswers = Array(quizData.length).fill(null);
+            score = 0;
+            quizActive = true;
+            quizReviewed = false;
+            currentQuestionIndex = 0; // Always start from the first question
+
+            quizStartContainer.classList.add('hidden-element');
+            quizContainer.classList.remove('hidden-element');
+            quizNavigation.classList.remove('hidden-element'); // Show navigation buttons
+            quizControlsPostQuiz.classList.add('hidden-element'); // Hide post-quiz controls
+            reviewQuizBtn.classList.add('hidden-element');
+            restartQuizPostBtn.classList.add('hidden-element');
+            quizResults.classList.add('hidden-element');
+            scoreDisplay.textContent = '';
+
+            renderSingleQuestion(currentQuestionIndex);
+            updateNavigationButtons();
+            enableQuizInputs();
+        }
+
+        function renderSingleQuestion(index) {
+            questionsContainer.innerHTML = ''; // Clear container to show only one question
+            const q = quizData[index];
+
+            const questionDiv = document.createElement('div');
+            questionDiv.classList.add('question-container');
+            questionDiv.setAttribute('data-question-index', index);
+
+            const questionText = document.createElement('p');
+            questionText.classList.add('question-text');
+            questionText.innerHTML = `${index + 1}. ${q.question}`;
+            questionDiv.appendChild(questionText);
+
+            q.options.forEach((option, optionIndex) => {
+                const optionLabel = document.createElement('label');
+                optionLabel.classList.add('answer-option', 'block');
+                optionLabel.innerHTML = `
+                    <input type="radio" name="question-${index}" value="${optionIndex}" class="mr-2">
+                    <span>${option}</span>
+                `;
+                optionLabel.querySelector('input').addEventListener('change', (event) => {
+                    userAnswers[index] = parseInt(event.target.value);
+                });
+
+                // Pre-select answer if already chosen
+                if (userAnswers[index] === optionIndex) {
+                    optionLabel.querySelector('input').checked = true;
+                }
+
+                questionDiv.appendChild(optionLabel);
+            });
+            questionsContainer.appendChild(questionDiv);
+        }
+
+        function navigateQuiz(direction) {
+            currentQuestionIndex += direction;
+            renderSingleQuestion(currentQuestionIndex);
+            updateNavigationButtons();
+        }
+
+        function updateNavigationButtons() {
+            prevQuestionBtn.disabled = currentQuestionIndex === 0;
+            nextQuestionBtn.disabled = currentQuestionIndex === quizData.length - 1;
+            // The "Termina Quiz" and "Ricomincia Quiz" buttons are always enabled during quiz
+            endQuizBtn.disabled = false;
+            restartQuizNavBtn.disabled = false;
+        }
+
+        function endQuiz() { // This function now handles both "submit" and "early termination"
+            score = 0;
+            quizData.forEach((q, index) => {
+                if (userAnswers[index] !== null && userAnswers[index] === q.correctAnswerIndex) {
+                    score++;
+                }
+            });
+
+            quizActive = false;
+            quizNavigation.classList.add('hidden-element'); // Hide navigation buttons
+            quizControlsPostQuiz.classList.remove('hidden-element'); // Show post-quiz controls
+            reviewQuizBtn.classList.remove('hidden-element');
+            restartQuizPostBtn.classList.remove('hidden-element');
+            quizResults.classList.remove('hidden-element');
+            scoreDisplay.textContent = `Hai risposto correttamente a ${score} domande su ${quizData.length}.`;
+
+            disableQuizInputs();
+        }
+
+        function reviewAnswers() {
+            quizReviewed = true;
+            questionsContainer.innerHTML = ''; // Clear to show only answered questions
+
+            quizData.forEach((q, index) => {
+                // Only display questions that have been answered
+                if (userAnswers[index] !== null) {
+                    const selectedOptionIndex = userAnswers[index];
+                    const correctOptionIndex = q.correctAnswerIndex;
+
+                    const questionDiv = document.createElement('div');
+                    questionDiv.classList.add('question-container');
+                    questionDiv.setAttribute('data-question-index', index);
+
+                    const questionText = document.createElement('p');
+                    questionText.classList.add('question-text');
+                    questionText.innerHTML = `${index + 1}. ${q.question}`;
+                    questionDiv.appendChild(questionText);
+
+                    q.options.forEach((option, optionIndex) => {
+                        const optionLabel = document.createElement('label');
+                        optionLabel.classList.add('answer-option', 'block');
+                        optionLabel.innerHTML = `
+                            <input type="radio" name="question-${index}" value="${optionIndex}" class="mr-2" disabled>
+                            <span>${option}</span>
+                        `;
+                        const radio = optionLabel.querySelector('input');
+
+                        if (optionIndex === correctOptionIndex) {
+                            optionLabel.classList.add('correct-answer');
+                        }
+                        if (optionIndex === selectedOptionIndex && optionIndex !== correctOptionIndex) {
+                            optionLabel.classList.add('incorrect-answer');
+                        }
+                        if (optionIndex === selectedOptionIndex) {
+                            radio.checked = true;
+                        }
+
+                        questionDiv.appendChild(optionLabel);
+                    });
+                    questionsContainer.appendChild(questionDiv);
+                }
+            });
+            disableQuizInputs(); // Ensure inputs remain disabled
+            quizNavigation.classList.add('hidden-element'); // Hide navigation buttons during review
+        }
+
+        function disableQuizInputs() {
+            const radioButtons = questionsContainer.querySelectorAll('input[type="radio"]');
+            radioButtons.forEach(radio => {
+                radio.disabled = true;
+            });
+        }
+
+        function enableQuizInputs() {
+            const radioButtons = questionsContainer.querySelectorAll('input[type="radio"]');
+            radioButtons.forEach(radio => {
+                radio.disabled = false;
+            });
+        }
+
+        function restartQuiz() {
+            quizStartContainer.classList.remove('hidden-element');
+            quizContainer.classList.add('hidden-element');
+            quizNavigation.classList.add('hidden-element'); // Hide navigation buttons
+            quizControlsPostQuiz.classList.add('hidden-element'); // Hide post-quiz controls
+            reviewQuizBtn.classList.add('hidden-element');
+            restartQuizPostBtn.classList.add('hidden-element');
+            quizResults.classList.add('hidden-element');
+            scoreDisplay.textContent = '';
+            questionsContainer.innerHTML = ''; // Clear questions
+            userAnswers = Array(quizData.length).fill(null); // Reset answers
+            score = 0;
+            quizActive = false;
+            quizReviewed = false;
+            currentQuestionIndex = 0; // Reset question index
+
+            // Ensure all question containers are visible and without review styles
+            const allQuestionDivs = document.querySelectorAll('.question-container');
+            allQuestionDivs.forEach(qDiv => {
+                qDiv.classList.remove('hidden-element');
+                qDiv.querySelectorAll('label').forEach(label => {
+                    label.classList.remove('correct-answer', 'incorrect-answer');
+                });
+            });
+        }
+    </script>
+</body>
+</html>
